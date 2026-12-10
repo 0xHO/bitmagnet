@@ -19,14 +19,21 @@ services:
       - MYSQL_PASSWORD=bitmagnet
       - MYSQL_NAME=bitmagnet
     ports:
-      # HTTP server (metrics :9092, health :8080, pprof :6060) and DHT crawler (:3333):
+      # After the crawler-only trim there is a single HTTP server on :3333.
+      # It serves /status (health checks), /metrics (Prometheus) and
+      # /debug/pprof (profiling); the DHT crawler uses the same port for its
+      # peer protocol.
       - "3333:3333"
-      - "8080:8080"
-      - "9092:9092"
-      - "6060:6060"
     depends_on:
       mysql:
         condition: service_healthy
+    healthcheck:
+      # /status returns 503 while the DHT crawler has no peers, so probe the
+      # metrics endpoint instead: it is up as soon as the HTTP server is.
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3333/metrics > /dev/null"]
+      interval: 30s
+      start_period: 20s
+      retries: 3
     networks:
       bitmagnet:
         ipv4_address: 192.168.55.10
@@ -52,6 +59,9 @@ services:
       - --innodb-ft-enable-stopword=0
       - --innodb-ft-max-token-size=84
       - --default-authentication-plugin=mysql_native_password
+      # The baseline migration creates triggers; with binary logging on, MySQL
+      # rejects CREATE TRIGGER for a non-SUPER user unless this is enabled.
+      - --log-bin-trust-function-creators=1
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -proot"]
       interval: 10s
@@ -67,3 +77,6 @@ volumes:
 networks:
   bitmagnet:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.55.0/24

@@ -1,6 +1,9 @@
 FROM docker.1ms.run/library/golang:1.23.6-alpine3.20 AS build
 
-RUN apk --update add \
+# The upstream Alpine CDN (dl-cdn.alpinelinux.org) is unreachable from mainland
+# China, so point apk at a domestic mirror before installing anything.
+RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/' /etc/apk/repositories \
+    && apk --update add \
     gcc \
     musl-dev \
     git
@@ -17,7 +20,8 @@ RUN go build -ldflags "-s -w -X github.com/bitmagnet-io/bitmagnet/internal/versi
 
 FROM docker.1ms.run/library/alpine:3.20
 
-RUN apk --update add \
+RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/' /etc/apk/repositories \
+    && apk --update add \
     curl \
     ca-certificates \
     tzdata \
