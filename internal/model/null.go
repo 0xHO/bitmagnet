@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strconv"
 )
 
 // NullInt - nullable int
@@ -39,7 +40,7 @@ func (n NullInt) Value() (driver.Value, error) {
 		return nil, nil
 	}
 
-	return n.Int, nil
+	return int64(n.Int), nil
 }
 
 // NullString - nullable string
@@ -225,7 +226,7 @@ func (n NullFloat32) Value() (driver.Value, error) {
 		return nil, nil
 	}
 
-	return n.Float32, nil
+	return float64(n.Float32), nil
 }
 
 func (n *NullFloat32) UnmarshalGQL(v interface{}) error {
@@ -368,13 +369,28 @@ func NewNullUint64(n uint64) NullUint64 {
 }
 
 func (n *NullUint64) Scan(value interface{}) error {
-	v, ok := value.(uint64)
-	if !ok {
-		n.Valid = false
-	} else {
+	switch v := value.(type) {
+	case int64:
+		n.Uint64 = uint64(v)
+	case uint64:
 		n.Uint64 = v
-		n.Valid = true
+	case uint32:
+		n.Uint64 = uint64(v)
+	case int:
+		n.Uint64 = uint64(v)
+	case []byte:
+		parsed, err := strconv.ParseUint(string(v), 10, 64)
+		if err != nil {
+			n.Valid = false
+			return nil
+		}
+		n.Uint64 = parsed
+	default:
+		n.Valid = false
+		return nil
 	}
+
+	n.Valid = true
 
 	return nil
 }
@@ -385,7 +401,7 @@ func (n NullUint64) Value() (driver.Value, error) {
 		return nil, nil
 	}
 
-	return n.Uint64, nil
+	return int64(n.Uint64), nil
 }
 
 // NullUint16 - nullable uint16
@@ -499,7 +515,7 @@ func (n NullUint) Value() (driver.Value, error) {
 		return nil, nil
 	}
 
-	return n.Uint, nil
+	return int64(n.Uint), nil
 }
 
 func (n *NullUint) UnmarshalGQL(v interface{}) error {
