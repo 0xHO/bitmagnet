@@ -19,6 +19,8 @@ FROM docker.1ms.run/library/alpine:3.20
 
 RUN apk --update add \
     curl \
+    ca-certificates \
+    tzdata \
     iproute2-ss \
     && rm -rf /var/cache/apk/*
 

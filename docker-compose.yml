@@ -18,10 +18,8 @@ services:
       - MYSQL_USER=bitmagnet
       - MYSQL_PASSWORD=bitmagnet
       - MYSQL_NAME=bitmagnet
-      # - TMDB_API_KEY=your_api_key
     ports:
       # HTTP server (metrics :9092, health :8080, pprof :6060) and DHT crawler (:3333):
-      - "3306:3306"
       - "3333:3333"
       - "8080:8080"
       - "9092:9092"
@@ -34,7 +32,7 @@ services:
         ipv4_address: 192.168.55.10
 
   mysql:
-    image: mysql:8.0
+    image: docker.1ms.run/library/mysql:8.0
     container_name: bitmagnet-mysql
     restart: unless-stopped
     volumes:
