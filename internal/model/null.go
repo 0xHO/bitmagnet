@@ -382,8 +382,11 @@ func (n *NullUint64) Scan(value interface{}) error {
 		parsed, err := strconv.ParseUint(string(v), 10, 64)
 		if err != nil {
 			n.Valid = false
+
+			//nolint:nilerr // a non-numeric value is treated as NULL, not an error
 			return nil
 		}
+
 		n.Uint64 = parsed
 	default:
 		n.Valid = false
