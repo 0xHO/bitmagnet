@@ -217,4 +217,3 @@ networks:
 
 volumes:
   mysql-data:
-

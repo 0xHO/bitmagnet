@@ -24,6 +24,22 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 	g.UseDB(db)
 
 	g.WithDataTypeMap(map[string]func(gorm.ColumnType) (dataType string){
+		// MySQL reports character columns as "varchar"/"char"; PostgreSQL
+		// reported them all as "text", so without these entries nullable
+		// character columns would be generated as plain "string" instead of
+		// "NullString".
+		"varchar": func(columnType gorm.ColumnType) (dataType string) {
+			if n, ok := columnType.Nullable(); ok && n {
+				return "NullString"
+			}
+			return "string"
+		},
+		"char": func(columnType gorm.ColumnType) (dataType string) {
+			if n, ok := columnType.Nullable(); ok && n {
+				return "NullString"
+			}
+			return "string"
+		},
 		"text": func(columnType gorm.ColumnType) (dataType string) {
 			if n, ok := columnType.Nullable(); ok && n {
 				return "NullString"
@@ -460,6 +476,13 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 			return tag
 		}),
 		createdAtReadOnly,
+		// fingerprint_active is a MySQL generated column that emulates the
+		// PostgreSQL partial unique index on (fingerprint, status); it must never
+		// be written.
+		gen.FieldGORMTag("fingerprint_active", func(tag field.GormTag) field.GormTag {
+			tag.Set("<-", "false")
+			return tag
+		}),
 	)
 
 	g.ApplyBasic(

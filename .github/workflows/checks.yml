@@ -48,34 +48,32 @@ jobs:
   # This job runs all code generations and builds the WebUI, to check that everything is correctly committed
   generated:
     runs-on: ubuntu-22.04
-    services:
-      # Label used to access the service container
-      mysql:
-        # Docker Hub image
-        image: mysql:8.0
-        # Provide the root password and create the database
-        env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: bitmagnet
-        # Set health checks to wait until mysql has started
-        options: >-
-          --health-cmd "mysqladmin ping -h 127.0.0.1 -u root -proot"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
-        ports:
-          - 3306:3306
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v26
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Configure MySQL full-text settings
-        # Must be set before the migrations create the FULLTEXT indexes, otherwise
-        # single-character tokens (important for CJK text) are never indexed.
+      - name: Start MySQL
+        # The MySQL service container cannot be started with custom server flags and the
+        # InnoDB full-text options are read-only at runtime, so MySQL is started manually.
+        # innodb_ft_min_token_size=1 makes single-character tokens (important for CJK text)
+        # indexable; it must be set before the migrations create the FULLTEXT indexes.
         run: |
-          mysql -h 127.0.0.1 -u root -proot -e "SET GLOBAL innodb_ft_min_token_size=1; SET GLOBAL innodb_ft_enable_stopword=0;"
+          docker run -d --name mysql \
+            -e MYSQL_ROOT_PASSWORD=root \
+            -e MYSQL_DATABASE=bitmagnet \
+            -p 3306:3306 \
+            mysql:8.0 \
+            --innodb-ft-min-token-size=1 --innodb-ft-enable-stopword=0
+          for i in $(seq 1 30); do
+            if docker exec mysql mysqladmin ping -h 127.0.0.1 -u root -proot --silent; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec mysql mysql -h 127.0.0.1 -u root -proot \
+            -e "SELECT @@innodb_ft_min_token_size AS min_token_size, @@innodb_ft_enable_stopword AS stopword;"
       - name: Install web UI, apply database migrations, generate code, extract translations and build web app
         run: |
           nix develop --ignore-environment --command task install-webui

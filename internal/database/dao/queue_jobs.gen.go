@@ -40,6 +40,7 @@ func newQueueJob(db *gorm.DB, opts ...gen.DOOption) queueJob {
 	_queueJob.Deadline = field.NewField(tableName, "deadline")
 	_queueJob.ArchivalDuration = field.NewField(tableName, "archival_duration")
 	_queueJob.CreatedAt = field.NewTime(tableName, "created_at")
+	_queueJob.FingerprintActive = field.NewField(tableName, "fingerprint_active")
 	_queueJob.Priority = field.NewInt(tableName, "priority")
 
 	_queueJob.fillFieldMap()
@@ -50,21 +51,22 @@ func newQueueJob(db *gorm.DB, opts ...gen.DOOption) queueJob {
 type queueJob struct {
 	queueJobDo
 
-	ALL              field.Asterisk
-	ID               field.String
-	Fingerprint      field.String
-	Queue            field.String
-	Status           field.String
-	Payload          field.String
-	Retries          field.Uint
-	MaxRetries       field.Uint
-	RunAfter         field.Time
-	RanAt            field.Field
-	Error            field.Field
-	Deadline         field.Field
-	ArchivalDuration field.Field
-	CreatedAt        field.Time
-	Priority         field.Int
+	ALL               field.Asterisk
+	ID                field.String
+	Fingerprint       field.String
+	Queue             field.String
+	Status            field.String
+	Payload           field.String
+	Retries           field.Uint
+	MaxRetries        field.Uint
+	RunAfter          field.Time
+	RanAt             field.Field
+	Error             field.Field
+	Deadline          field.Field
+	ArchivalDuration  field.Field
+	CreatedAt         field.Time
+	FingerprintActive field.Field
+	Priority          field.Int
 
 	fieldMap map[string]field.Expr
 }
@@ -94,6 +96,7 @@ func (q *queueJob) updateTableName(table string) *queueJob {
 	q.Deadline = field.NewField(table, "deadline")
 	q.ArchivalDuration = field.NewField(table, "archival_duration")
 	q.CreatedAt = field.NewTime(table, "created_at")
+	q.FingerprintActive = field.NewField(table, "fingerprint_active")
 	q.Priority = field.NewInt(table, "priority")
 
 	q.fillFieldMap()
@@ -111,7 +114,7 @@ func (q *queueJob) GetFieldByName(fieldName string) (field.OrderExpr, bool) {
 }
 
 func (q *queueJob) fillFieldMap() {
-	q.fieldMap = make(map[string]field.Expr, 14)
+	q.fieldMap = make(map[string]field.Expr, 15)
 	q.fieldMap["id"] = q.ID
 	q.fieldMap["fingerprint"] = q.Fingerprint
 	q.fieldMap["queue"] = q.Queue
@@ -125,6 +128,7 @@ func (q *queueJob) fillFieldMap() {
 	q.fieldMap["deadline"] = q.Deadline
 	q.fieldMap["archival_duration"] = q.ArchivalDuration
 	q.fieldMap["created_at"] = q.CreatedAt
+	q.fieldMap["fingerprint_active"] = q.FingerprintActive
 	q.fieldMap["priority"] = q.Priority
 }
 
