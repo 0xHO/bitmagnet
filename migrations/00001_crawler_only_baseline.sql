@@ -2,7 +2,7 @@
 -- +goose NO TRANSACTION
 
 -- ==== squashed from 00001_init.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 create table torrent_sources
@@ -451,7 +451,7 @@ create fulltext index torrent_contents_tsv_idx on torrent_contents (tsv);
 -- +goose StatementEnd
 
 -- ==== squashed from 00002_files_status.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 -- The PostgreSQL enum type "FilesStatus" becomes an inline MySQL enum column.
@@ -495,7 +495,7 @@ create index torrents_extension_idx on torrents (extension);
 -- +goose StatementEnd
 
 -- ==== squashed from 00003_tags.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 create table torrent_tags
@@ -520,7 +520,7 @@ create index torrent_tags_name_idx on torrent_tags (name);
 -- +goose StatementEnd
 
 -- ==== squashed from 00004_indexes.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 create index torrent_contents_updated_at_idx on torrent_contents (updated_at);
@@ -535,7 +535,7 @@ create index torrents_torrent_sources_updated_at_idx on torrents_torrent_sources
 -- +goose StatementEnd
 
 -- ==== squashed from 00005_bloom_filters.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 create table bloom_filters
@@ -549,7 +549,7 @@ create table bloom_filters
 -- +goose StatementEnd
 
 -- ==== squashed from 00006_tsv.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 alter table `content`
@@ -602,7 +602,7 @@ alter table `torrents`
 -- +goose StatementEnd
 
 -- ==== squashed from 00007_torrent_hints.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 create table torrent_hints
@@ -660,7 +660,7 @@ alter table `torrent_contents`
 -- +goose StatementEnd
 
 -- ==== squashed from 00008_fix_adult.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 -- Fix for pre-0.1.0 users:
@@ -668,7 +668,7 @@ delete from content where type = 'movie' and adult;
 -- +goose StatementEnd
 
 -- ==== squashed from 00009_key_values.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 create table key_values
@@ -682,7 +682,7 @@ create table key_values
 -- +goose StatementEnd
 
 -- ==== squashed from 00010_budgeted_count.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 -- The PostgreSQL plpgsql function budgeted_count(query, budget) used EXPLAIN (FORMAT JSON) to
@@ -695,7 +695,7 @@ select 1;
 -- +goose StatementEnd
 
 -- ==== squashed from 00011_indexes.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 -- MySQL port notes:
@@ -718,7 +718,7 @@ create fulltext index torrent_contents_tsv_idx on torrent_contents (tsv);
 -- +goose StatementEnd
 
 -- ==== squashed from 00012_queue.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 -- The PostgreSQL enum type queue_job_status becomes an inline MySQL enum column.
@@ -773,7 +773,7 @@ CREATE UNIQUE INDEX queue_jobs_fingerprint_active_idx ON queue_jobs (fingerprint
 -- +goose StatementEnd
 
 -- ==== squashed from 00013_torrent_pieces.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 create table torrent_pieces
@@ -807,7 +807,7 @@ alter table `torrents`
 -- +goose StatementEnd
 
 -- ==== squashed from 00014_content_types.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 update torrent_contents set content_type = 'ebook' where content_type = 'book';
@@ -818,7 +818,7 @@ update torrent_hints set content_type = 'ebook' where content_type = 'book';
 -- +goose StatementEnd
 
 -- ==== squashed from 00015_queue_priority.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 alter table queue_jobs
@@ -836,7 +836,7 @@ create index queue_jobs_id_queue_status_priority_run_after_idx on queue_jobs (id
 -- +goose StatementEnd
 
 -- ==== squashed from 00016_files.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 alter table torrents
@@ -844,7 +844,7 @@ alter table torrents
 -- +goose StatementEnd
 
 -- ==== squashed from 00017_ordering_fields.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 -- Drop some fairly useless columns that take up a lot of space:
@@ -884,7 +884,7 @@ create index torrent_contents_published_at_idx on torrent_contents (published_at
 -- +goose StatementEnd
 
 -- ==== squashed from 00018_ordering_fields.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 alter table torrent_contents
@@ -915,7 +915,7 @@ create index torrent_contents_leechers_coalesce_idx on torrent_contents ((coales
 -- +goose StatementEnd
 
 -- ==== squashed from 00019_queue_fix_duplicate_key.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 -- MySQL does not allow selecting from the table that is being deleted in a sub-query, so the
@@ -938,7 +938,7 @@ select 1;
 -- +goose StatementEnd
 
 -- ==== squashed from 00020_bloom_filters_large_object.sql ====
--- +goose Up
+-- (squashed: upstream migration boundary)
 -- +goose StatementBegin
 
 -- The PostgreSQL migration moved the bloom filter bytes into a large object and stored only
