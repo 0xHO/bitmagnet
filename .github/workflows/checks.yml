@@ -48,6 +48,8 @@ jobs:
   # This job runs all code generations and builds the WebUI, to check that everything is correctly committed
   generated:
     runs-on: ubuntu-22.04
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -90,4 +92,16 @@ jobs:
           MYSQL_NAME: bitmagnet
       - name: Check nothing changed
         # excluding the 3rdpartylicenses file in a horrible hack:
-        run: git diff --exit-code -- . ':(exclude)webui/dist/bitmagnet/3rdpartylicenses.txt'
+        run: |
+          set -o pipefail
+          if git diff --exit-code -- . ':(exclude)webui/dist/bitmagnet/3rdpartylicenses.txt'; then
+            exit 0
+          fi
+          echo "::error::Generated files are out of date, uploading the diff to branch ci-diff-${{ github.run_id }}"
+          git diff --stat > ci-diff-stat.txt
+          git diff | head -4000 > ci-diff.txt
+          git add ci-diff.txt ci-diff-stat.txt
+          git -c user.name=github-actions -c user.email=actions@github.com \
+            commit -m "ci: upload generated diff (run ${{ github.run_id }})"
+          git push origin "HEAD:refs/heads/ci-diff-${{ github.run_id }}"
+          exit 1
