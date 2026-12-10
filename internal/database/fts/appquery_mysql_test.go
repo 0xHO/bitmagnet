@@ -6,7 +6,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestAppQueryToMySqlSearch(t *testing.T) {
+func TestAppQueryToMySQLSearch(t *testing.T) {
+	t.Parallel()
+
 	// Expected SQL/args are the calibrated output of the compiler (docs/CONTRACT.md
 	// invariants): AND groups render as one BOOLEAN MATCH (indexable); OR splits
 	// into `(MATCH..) OR (MATCH..)` groups with GREATEST of NATURAL LANGUAGE
@@ -128,7 +130,7 @@ func TestAppQueryToMySqlSearch(t *testing.T) {
 			},
 		},
 		{
-			query: "火影忍者",
+			query: "\u706b\u5f71\u5fcd\u8005",
 			want: want{
 				filterSQL:  `((MATCH(tc.tsv) AGAINST(? IN BOOLEAN MODE)))`,
 				filterArgs: []string{`"Huo Ying Ren Zhe"`},
@@ -198,7 +200,9 @@ func TestAppQueryToMySqlSearch(t *testing.T) {
 
 	for _, tt := range cases {
 		t.Run(tt.query, func(t *testing.T) {
-			ms := AppQueryToMySqlSearch(tt.query)
+			t.Parallel()
+
+			ms := AppQueryToMySQLSearch(tt.query)
 
 			filterSQL, filterArgs := ms.FilterSQL("tc.tsv")
 			require.Equal(t, tt.want.filterSQL, filterSQL)
@@ -209,24 +213,23 @@ func TestAppQueryToMySqlSearch(t *testing.T) {
 			require.Equal(t, tt.want.rankArgs, toStrings(rankArgs))
 
 			// args order must line up with `?` occurrence order
-			require.Equal(t,
-				countBytes([]byte(filterSQL), '?'),
-				len(filterArgs),
+			require.Len(t, filterArgs, countBytes([]byte(filterSQL), '?'),
 				"filter placeholder/arg count mismatch")
-			require.Equal(t,
-				countBytes([]byte(rankSQL), '?'),
-				len(rankArgs),
+			require.Len(t, rankArgs, countBytes([]byte(rankSQL), '?'),
 				"rank placeholder/arg count mismatch")
 		})
 	}
 }
 
-func TestAppQueryToMySqlSearchEmpty(t *testing.T) {
-	require.True(t, AppQueryToMySqlSearch("").IsZero())
-	fSQL, fArgs := AppQueryToMySqlSearch("").FilterSQL("tc.tsv")
-	require.Equal(t, "", fSQL)
+func TestAppQueryToMySQLSearchEmpty(t *testing.T) {
+	t.Parallel()
+
+	require.True(t, AppQueryToMySQLSearch("").IsZero())
+	fSQL, fArgs := AppQueryToMySQLSearch("").FilterSQL("tc.tsv")
+	require.Empty(t, fSQL)
 	require.Empty(t, fArgs)
-	rSQL, rArgs := AppQueryToMySqlSearch("").RankSQL("tc.tsv")
+
+	rSQL, rArgs := AppQueryToMySQLSearch("").RankSQL("tc.tsv")
 	require.Equal(t, "0", rSQL)
 	require.Empty(t, rArgs)
 }
@@ -235,20 +238,25 @@ func toStrings(values []any) []string {
 	if values == nil {
 		return nil
 	}
+
 	out := make([]string, len(values))
+
 	for i, v := range values {
 		s, _ := v.(string)
 		out[i] = s
 	}
+
 	return out
 }
 
 func countBytes(b []byte, c byte) int {
 	n := 0
+
 	for _, x := range b {
 		if x == c {
 			n++
 		}
 	}
+
 	return n
 }

@@ -58,19 +58,23 @@ var (
 func merge(origin []string, pluginClauses []pluginClause) []string {
 	collect := func(target string) []string {
 		found := []string{}
+
 		for _, clause := range pluginClauses {
 			if clause.before == target {
 				found = append(found, clause.name)
 			}
 		}
+
 		return found
 	}
 	result := []string{}
-	for i := 0; i < len(origin); i++ {
+
+	for i := range origin {
 		clause := origin[i]
 		appendClauses := collect(clause)
 		result = append(result, appendClauses...)
 		result = append(result, clause)
 	}
+
 	return slices.Compact(result)
 }

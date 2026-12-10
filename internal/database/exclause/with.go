@@ -135,11 +135,13 @@ func (with With) MergeClause(clause *clause.Clause) {
 // written for MySQL.
 func supportsMaterializedCTE(builder clause.Builder) bool {
 	stmt, ok := builder.(*gorm.Statement)
-	if !ok || stmt.DB == nil || stmt.DB.Dialector == nil {
+	if !ok || stmt.DB == nil || stmt.Dialector == nil {
 		return false
 	}
 
-	switch stmt.DB.Dialector.Name() {
+	dialector := stmt.Dialector
+
+	switch dialector.Name() {
 	case "mysql":
 		return false
 	default:

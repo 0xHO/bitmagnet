@@ -25,7 +25,8 @@ func TorrentContentEpisodesCriteria(episodes model.Episodes) query.Criteria {
 		for _, s := range episodes.SeasonEntries() {
 			if len(s.Episodes) == 0 {
 				// PostgreSQL: torrent_contents.episodes #> '{1}' = '{}'::jsonb
-				// MySQL:     JSON_EXTRACT(torrent_contents.episodes, '$."1"') = JSON_OBJECT()
+				// MySQL:     JSON_EXTRACT(torrent_contents.episodes, '$."1"')
+				//            = JSON_OBJECT()
 				and = append(and, query.DBCriteria{
 					SQL:  "JSON_EXTRACT(torrent_contents.episodes, ?) = JSON_OBJECT()",
 					Args: []interface{}{seasonPath(s.Season)},
@@ -37,7 +38,8 @@ func TorrentContentEpisodesCriteria(episodes model.Episodes) query.Criteria {
 				}
 
 				// PostgreSQL: torrent_contents.episodes #> '{1}' @> '{"2":{},"3":{}}'::jsonb
-				// MySQL:     JSON_CONTAINS(JSON_EXTRACT(torrent_contents.episodes, '$."1"'), '{"2":{},"3":{}}')
+				// MySQL:     JSON_CONTAINS(
+				//            JSON_EXTRACT(torrent_contents.episodes, '$."1"'), '{"2":{},"3":{}}')
 				and = append(and, query.DBCriteria{
 					SQL:  "JSON_CONTAINS(JSON_EXTRACT(torrent_contents.episodes, ?), ?)",
 					Args: []interface{}{seasonPath(s.Season), "{" + strings.Join(keyParts, ",") + "}"},

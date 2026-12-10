@@ -42,6 +42,7 @@ func (s *server) Start(ctx context.Context) (err error) {
 			cancel()
 		}
 	}()
+
 	handlers := make([]serverHandler, len(s.handlers))
 
 	for i, h := range s.handlers {
@@ -52,6 +53,7 @@ func (s *server) Start(ctx context.Context) (err error) {
 			logger:  s.logger.With("queue", h.Queue),
 		}
 		handlers[i] = sh
+
 		go sh.start(ctx)
 	}
 
@@ -112,6 +114,7 @@ func (s *server) collectGarbage(ctx context.Context) error {
 		if tx.Error != nil {
 			return tx.Error
 		}
+
 		if tx.RowsAffected > 0 {
 			s.logger.Debugw("deleted old queue jobs", "count", tx.RowsAffected)
 		}

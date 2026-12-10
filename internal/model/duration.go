@@ -54,22 +54,28 @@ func (d *Duration) scanString(v string) error {
 		*d = 0
 		return nil
 	}
+
 	if secs, err := strconv.ParseInt(v, 10, 64); err == nil {
 		*d = Duration(time.Duration(secs) * time.Second)
 		return nil
 	}
+
 	if secs, err := strconv.ParseFloat(v, 64); err == nil {
 		*d = Duration(time.Duration(secs * float64(time.Second)))
 		return nil
 	}
+
 	// Legacy PostgreSQL interval format: hh:mm:ss[.fraction]
 	legacy := strings.Replace(v, ":", "h", 1)
 	legacy = strings.Replace(legacy, ":", "m", 1)
 	legacy += "s"
+
 	dur, err := time.ParseDuration(legacy)
 	if err != nil {
 		return fmt.Errorf("cannot sql.Scan() Duration from: %#v", v)
 	}
+
 	*d = Duration(dur)
+
 	return nil
 }

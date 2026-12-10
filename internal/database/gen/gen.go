@@ -10,6 +10,15 @@ import (
 	"gorm.io/gorm"
 )
 
+const (
+	// dataTypeNullString is the generated Go type for a nullable character column.
+	dataTypeNullString = "NullString"
+	// dataTypeString is the generated Go type for a non-nullable character column.
+	dataTypeString = "string"
+	// dataTypeBytes is the generated Go type for a binary column.
+	dataTypeBytes = "[]byte"
+)
+
 func BuildGenerator(db *gorm.DB) *gen.Generator {
 	_, filename, _, _ := runtime.Caller(0)
 	internal := path.Dir(path.Dir(path.Dir(filename)))
@@ -30,56 +39,56 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 		// "NullString".
 		"varchar": func(columnType gorm.ColumnType) (dataType string) {
 			if n, ok := columnType.Nullable(); ok && n {
-				return "NullString"
+				return dataTypeNullString
 			}
-			return "string"
+			return dataTypeString
 		},
 		"char": func(columnType gorm.ColumnType) (dataType string) {
 			if n, ok := columnType.Nullable(); ok && n {
-				return "NullString"
+				return dataTypeNullString
 			}
-			return "string"
+			return dataTypeString
 		},
 		"text": func(columnType gorm.ColumnType) (dataType string) {
 			if n, ok := columnType.Nullable(); ok && n {
-				return "NullString"
+				return dataTypeNullString
 			}
-			return "string"
+			return dataTypeString
 		},
 		// MySQL reports the TEXT family as longtext/mediumtext/tinytext;
 		// PostgreSQL reported them all as "text".
 		"longtext": func(columnType gorm.ColumnType) (dataType string) {
 			if n, ok := columnType.Nullable(); ok && n {
-				return "NullString"
+				return dataTypeNullString
 			}
-			return "string"
+			return dataTypeString
 		},
 		"mediumtext": func(columnType gorm.ColumnType) (dataType string) {
 			if n, ok := columnType.Nullable(); ok && n {
-				return "NullString"
+				return dataTypeNullString
 			}
-			return "string"
+			return dataTypeString
 		},
 		"tinytext": func(columnType gorm.ColumnType) (dataType string) {
 			if n, ok := columnType.Nullable(); ok && n {
-				return "NullString"
+				return dataTypeNullString
 			}
-			return "string"
+			return dataTypeString
 		},
 		"bytea": func(gorm.ColumnType) (dataType string) {
-			return "[]byte"
+			return dataTypeBytes
 		},
 		"longblob": func(gorm.ColumnType) (dataType string) {
-			return "[]byte"
+			return dataTypeBytes
 		},
 		"mediumblob": func(gorm.ColumnType) (dataType string) {
-			return "[]byte"
+			return dataTypeBytes
 		},
 		"tinyblob": func(gorm.ColumnType) (dataType string) {
-			return "[]byte"
+			return dataTypeBytes
 		},
 		"blob": func(gorm.ColumnType) (dataType string) {
-			return "[]byte"
+			return dataTypeBytes
 		},
 	})
 
@@ -360,9 +369,9 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 		infoHashType,
 		infoHashReadOnly,
 		gen.FieldGenType("content_type", "String"),
-		gen.FieldType("content_source", "NullString"),
+		gen.FieldType("content_source", dataTypeNullString),
 		gen.FieldGenType("content_source", "String"),
-		gen.FieldType("content_id", "NullString"),
+		gen.FieldType("content_id", dataTypeNullString),
 		gen.FieldGenType("content_id", "String"),
 		gen.FieldType("languages", "Languages"),
 		gen.FieldGORMTag("languages", func(tag field.GormTag) field.GormTag {

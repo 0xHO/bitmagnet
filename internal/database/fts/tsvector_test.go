@@ -89,8 +89,10 @@ func TestScanAndValue(t *testing.T) {
 	assert.Equal(t, "the matrix movie", val)
 
 	var nilTsv fts.Tsvector
+
 	nullVal, err := fts.Tsvector{}.Value()
 	require.NoError(t, err)
+
 	_ = nullVal
 	_ = nilTsv
 }

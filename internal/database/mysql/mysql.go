@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
+	// register the MySQL driver with database/sql
 	_ "github.com/go-sql-driver/mysql"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
@@ -51,6 +52,7 @@ func New(p Params) (Result, error) {
 			<-stopped
 			// wait for services to be finished with the db before closing
 			waitGroup.Wait()
+
 			_ = db.Close()
 		}()
 

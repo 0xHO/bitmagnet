@@ -16,7 +16,8 @@ type Config struct {
 	Name              string
 	ConnectionTimeout uint
 	Password          string
-	// TLSMode mirrors the semantics of the MySQL client: disabled | preferred | required | verify-ca | verify-identity
+	// TLSMode mirrors the semantics of the MySQL client:
+	// disabled | preferred | required | verify-ca | verify-identity
 	TLSMode string
 	// Params are additional DSN key/value pairs, e.g. "parseTime" or "charset"
 	Params map[string]string
@@ -78,7 +79,7 @@ func (c *Config) tlsParam() string {
 	}
 }
 
-func (c *Config) encodeParams(params map[string]string) string {
+func (*Config) encodeParams(params map[string]string) string {
 	if len(params) == 0 {
 		return ""
 	}

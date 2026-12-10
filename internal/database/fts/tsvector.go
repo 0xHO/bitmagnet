@@ -7,9 +7,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
-	"unicode"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/lexer"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -55,6 +53,7 @@ func (v Tsvector) String() string {
 	}
 
 	occurrences := make([]occurrence, 0, len(v))
+
 	for lexeme, labelsMap := range v {
 		for pos := range labelsMap {
 			occurrences = append(occurrences, occurrence{position: pos, lexeme: lexeme})
@@ -65,6 +64,7 @@ func (v Tsvector) String() string {
 		if occurrences[i].position != occurrences[j].position {
 			return occurrences[i].position < occurrences[j].position
 		}
+
 		return occurrences[i].lexeme < occurrences[j].lexeme
 	})
 
@@ -92,85 +92,6 @@ func ParseTsvector(str string) (Tsvector, error) {
 	}
 
 	return tsv, nil
-}
-
-type tsvectorLexer struct {
-	ftsLexer
-}
-
-func (l *tsvectorLexer) readTsvPart() (string, []TsvectorLabel, error) {
-	lexeme, err := l.readLexeme()
-	if err != nil {
-		return "", nil, err
-	}
-
-	if !l.ReadChar(':') {
-		spaces := l.ReadWhile(lexer.IsChar(' '))
-		if !l.IsEOF() && len(spaces) == 0 {
-			return "", nil, errors.New("unexpected character")
-		}
-
-		return lexeme, []TsvectorLabel{}, nil
-	}
-
-	labels, err := l.readLabels()
-	if err != nil {
-		return "", nil, err
-	}
-
-	return lexeme, labels, nil
-}
-
-func (l *tsvectorLexer) readLexeme() (string, error) {
-	if unquoted := l.ReadWhile(lexer.IsWordChar); unquoted != "" {
-		return unquoted, nil
-	}
-
-	word, err := l.readQuotedString('\'')
-	if err != nil {
-		return "", err
-	}
-
-	if word == "" {
-		return "", errors.New("empty quoted string")
-	}
-
-	return word, nil
-}
-
-func (l *tsvectorLexer) readLabels() ([]TsvectorLabel, error) {
-	pos, ok := l.ReadInt()
-	if !ok {
-		return nil, errors.New("missing position")
-	}
-
-	pw := TsvectorLabel{
-		Position: pos,
-		Weight:   TsvectorWeightD,
-	}
-	if w, ok := l.ReadIf(isWeight); ok {
-		pw.Weight = TsvectorWeight(unicode.ToUpper(w))
-	}
-
-	pws := []TsvectorLabel{pw}
-
-	if l.ReadChar(',') {
-		rest, err := l.readLabels()
-		if err != nil {
-			return nil, err
-		}
-
-		pws = append(pws, rest...)
-	} else if !l.IsEOF() && l.ReadWhile(lexer.IsChar(' ')) == "" {
-		return nil, errors.New("unexpected character")
-	}
-
-	return pws, nil
-}
-
-func isWeight(r rune) bool {
-	r = unicode.ToUpper(r)
-	return r == 'A' || r == 'B' || r == 'C' || r == 'D'
 }
 
 func (v Tsvector) AddText(text string, weight TsvectorWeight) {

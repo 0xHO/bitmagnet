@@ -57,6 +57,7 @@ func budgetedCount(db *gorm.DB, query string, budget float64) (BudgetedCountResu
 	if budget > 0 && cost > budget {
 		result.Count = rows
 		result.BudgetExceeded = true
+
 		return result, nil
 	}
 
@@ -71,10 +72,12 @@ func budgetedCount(db *gorm.DB, query string, budget float64) (BudgetedCountResu
 // JSON document as a string.
 func explainFormatJSON(db *gorm.DB, query string) (string, error) {
 	var explain string
+
 	err := db.Raw("EXPLAIN FORMAT=JSON " + query).Row().Scan(&explain)
 	if err != nil {
 		return "", err
 	}
+
 	return explain, nil
 }
 
@@ -91,10 +94,12 @@ func explainFormatJSON(db *gorm.DB, query string) (string, error) {
 func extractCostAndRows(plan any) (cost float64, rows int64) {
 	cost = findCost(plan)
 	rows = findRows(plan)
+
 	if cost == 0 {
 		// No cost information available: fall back to the row estimate.
 		cost = float64(rows)
 	}
+
 	return cost, rows
 }
 
@@ -108,6 +113,7 @@ func findCost(node any) float64 {
 				}
 			}
 		}
+
 		for _, key := range []string{"estimated_total_cost", "query_cost"} {
 			if v, ok := n[key]; ok {
 				if f, err := strconv.ParseFloat(fmtAny(v), 64); err == nil && f > 0 {
@@ -115,6 +121,7 @@ func findCost(node any) float64 {
 				}
 			}
 		}
+
 		for _, v := range n {
 			if c := findCost(v); c > 0 {
 				return c
@@ -127,33 +134,37 @@ func findCost(node any) float64 {
 			}
 		}
 	}
+
 	return 0
 }
 
 func findRows(node any) int64 {
-	var max int64
+	var maxRows int64
+
 	switch n := node.(type) {
 	case map[string]any:
 		for _, key := range []string{"rows_produced_per_scan", "rows_examined_per_scan", "rows", "estimated_rows"} {
 			if v, ok := n[key]; ok {
-				if f, err := strconv.ParseFloat(fmtAny(v), 64); err == nil && int64(f) > max {
-					max = int64(f)
+				if f, err := strconv.ParseFloat(fmtAny(v), 64); err == nil && int64(f) > maxRows {
+					maxRows = int64(f)
 				}
 			}
 		}
+
 		for _, v := range n {
-			if r := findRows(v); r > max {
-				max = r
+			if r := findRows(v); r > maxRows {
+				maxRows = r
 			}
 		}
 	case []any:
 		for _, v := range n {
-			if r := findRows(v); r > max {
-				max = r
+			if r := findRows(v); r > maxRows {
+				maxRows = r
 			}
 		}
 	}
-	return max
+
+	return maxRows
 }
 
 func fmtAny(v any) string {

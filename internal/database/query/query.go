@@ -402,7 +402,7 @@ type optionBuilder struct {
 	//revive:disable-next-line:nested-structs
 	requiredJoins maps.InsertMap[string, struct{}]
 	//revive:disable-next-line:fieldalignment:allow-next-line
-	search            fts.MySqlSearch
+	search            fts.MySQLSearch
 	scopes            []Scope
 	selections        []clause.Expr
 	groupBy           []clause.Column
@@ -478,7 +478,7 @@ func (b optionBuilder) QueryString(str string) OptionBuilder {
 	// The Postgres path swallowed parse errors from AppQueryToTsquery; mirror
 	// that here so unparseable input results in no fulltext filtering rather
 	// than a changed OptionBuilder signature.
-	b.search = fts.AppQueryToMySqlSearch(str)
+	b.search = fts.AppQueryToMySQLSearch(str)
 
 	return b
 }
