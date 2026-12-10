@@ -1,4 +1,4 @@
-FROM golang:1.23.6-alpine3.20 AS build
+FROM docker.1ms.run/library/golang:1.23.6-alpine3.20 AS build
 
 RUN apk --update add \
     gcc \
@@ -11,9 +11,11 @@ COPY . /build
 
 WORKDIR /build
 
+ENV GOPROXY=https://goproxy.cn,direct
+
 RUN go build -ldflags "-s -w -X github.com/bitmagnet-io/bitmagnet/internal/version.GitTag=$(git describe --tags --always --dirty)"
 
-FROM alpine:3.20
+FROM docker.1ms.run/library/alpine:3.20
 
 RUN apk --update add \
     curl \

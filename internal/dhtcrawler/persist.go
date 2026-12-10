@@ -2,11 +2,9 @@ package dhtcrawler
 
 import (
 	"context"
-	"time"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
 	"github.com/bitmagnet-io/bitmagnet/internal/model"
-	"github.com/bitmagnet-io/bitmagnet/internal/processor"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
 	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo"
 	"github.com/prometheus/client_golang/prometheus"
@@ -31,30 +29,7 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 
 			var torrentPiecesToPersist []*model.TorrentPieces
 
-			var queueJobsToPersist []*model.QueueJob
-
 			hashMap := make(map[protocol.ID]infoHashWithMetaInfo, len(is))
-
-			var hashesToClassify []protocol.ID
-
-			flushHashesToClassify := func() {
-				if len(hashesToClassify) > 0 {
-					job, err := processor.NewQueueJob(processor.MessageParams{
-						InfoHashes: hashesToClassify,
-					},
-						// delay the classifier by a minute to allow time for the S/L scrape:
-						model.QueueJobDelayBy(time.Minute),
-					)
-					if err != nil {
-						c.logger.Errorf("error creating queue job: %s", err.Error())
-					} else {
-						queueJobsToPersist = append(queueJobsToPersist, &job)
-					}
-				}
-
-				hashesToClassify = make([]protocol.ID, 0, classifyBatchSize)
-			}
-			flushHashesToClassify()
 
 			for _, i := range is {
 				if _, ok := hashMap[i.infoHash]; ok {
@@ -86,15 +61,8 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 					}
 
 					torrentsToPersist = append(torrentsToPersist, &t)
-
-					hashesToClassify = append(hashesToClassify, i.infoHash)
-					if len(hashesToClassify) >= classifyBatchSize {
-						flushHashesToClassify()
-					}
 				}
 			}
-
-			flushHashesToClassify()
 
 			if persistErr := c.dao.Transaction(func(tx *dao.Query) error {
 				if err := tx.WithContext(ctx).Torrent.Clauses(clause.OnConflict{
@@ -127,7 +95,7 @@ func (c *crawler) runPersistTorrents(ctx context.Context) {
 						return err
 					}
 				}
-				return tx.WithContext(ctx).QueueJob.CreateInBatches(queueJobsToPersist, 10)
+				return nil
 			}); persistErr != nil {
 				c.logger.Errorf("error persisting torrents: %s", persistErr)
 			} else {
@@ -211,7 +179,6 @@ func createTorrentModel(
 	}, nil
 }
 
-const classifyBatchSize = 100
 
 // runPersistSources waits on the persistSources channel for scraped torrents, and persists sources
 // (which includes discovery date, seeders and leechers) to the database in batches.

@@ -8,7 +8,6 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/database/healthcheck"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/migrations"
 	"github.com/bitmagnet-io/bitmagnet/internal/database/mysql"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/search"
 	"go.uber.org/fx"
 )
 
@@ -25,7 +24,6 @@ func New() fx.Option {
 			healthcheck.New,
 			migrations.New,
 			mysql.New,
-			search.New,
 		),
 		fx.Decorate(
 			cache.NewDecorator,
