@@ -10,4 +10,4 @@ dht_crawler:
     - 212.129.33.59:6881
     - 46.226.109.150:51413
 log:
-  level: debug
+  level: info
