@@ -122,7 +122,7 @@
     "component": "コンポーネント",
     "components": {
       "dht": "DHT",
-      "postgres": "Postgres",
+      "mysql": "MySQL",
       "tmdb": "TMDB"
     },
     "dismiss": "閉じる",

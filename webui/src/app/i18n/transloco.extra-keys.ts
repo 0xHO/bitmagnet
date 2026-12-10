@@ -55,7 +55,7 @@
  * t(file_types.unknown)
  * t(file_types.video)
  * t(health.components.dht)
- * t(health.components.postgres)
+ * t(health.components.mysql)
  * t(health.components.tmdb)
  * t(health.workers.dht_crawler)
  * t(health.workers.http_server)

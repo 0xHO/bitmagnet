@@ -122,7 +122,7 @@
     "component": "घटक",
     "components": {
       "dht": "DHT",
-      "postgres": "Postgres",
+      "mysql": "MySQL",
       "tmdb": "TMDB"
     },
     "dismiss": "खारिज करें",

@@ -122,7 +122,7 @@
     "component": "Composant",
     "components": {
       "dht": "DHT",
-      "postgres": "Postgres",
+      "mysql": "MySQL",
       "tmdb": "TMDB"
     },
     "dismiss": "Fermer",
