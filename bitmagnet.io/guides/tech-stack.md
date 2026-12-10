@@ -13,11 +13,11 @@ redirect_from:
 # The Tech Stack
 
 {: .highlight }
-Are you an experienced developer with knowledge of GoLang, Postgres, TypeScript/Angular and/or BitTorrent protocols? I'm currently a lone developer with a full time job and many other commitments, and have been working on this in spare moments for the past few months. This project is too big for one person! If you're interested in contributing please [review the open issues](https://github.com/bitmagnet-io/bitmagnet/issues) and feel free to open a PR!
+Are you an experienced developer with knowledge of GoLang, MySQL, TypeScript/Angular and/or BitTorrent protocols? I'm currently a lone developer with a full time job and many other commitments, and have been working on this in spare moments for the past few months. This project is too big for one person! If you're interested in contributing please [review the open issues](https://github.com/bitmagnet-io/bitmagnet/issues) and feel free to open a PR!
 
-## Postgres
+## MySQL
 
-Postgres is the primary data store, and powers the search engine and message queue. These make use of several Postgres-specific features and extensions; as such, supporting other storage engines is likely to be complicated and is not a priority at the moment.
+MySQL is the primary data store, and powers the search engine and message queue. These make use of several MySQL-specific features, such as InnoDB full-text indexes and boolean-mode `MATCH`/`AGAINST` queries; as such, supporting other storage engines is likely to be complicated and is not a priority at the moment.
 
 ## GoLang Backend
 

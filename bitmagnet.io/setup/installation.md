@@ -25,8 +25,11 @@ services:
       - "3334:3334/udp"
     restart: unless-stopped
     environment:
-      - POSTGRES_HOST=postgres
-      - POSTGRES_PASSWORD=postgres
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_USER=bitmagnet
+      - MYSQL_PASSWORD=bitmagnet
+      - MYSQL_NAME=bitmagnet
     #      - TMDB_API_KEY=your_api_key
     volumes:
       - ./config:/root/.config/bitmagnet
@@ -38,28 +41,41 @@ services:
       # disable the next line to run without DHT crawler
       - --keys=dht_crawler
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
 
-  postgres:
-    image: postgres:16-alpine
-    container_name: bitmagnet-postgres
+  mysql:
+    image: mysql:8.0
+    container_name: bitmagnet-mysql
     volumes:
-      - ./data/postgres:/var/lib/postgresql/data
+      - mysql-data:/var/lib/mysql
     #    ports:
-    #      - "5432:5432" Expose this port if you'd like to dig around in the database
+    #      - "3306:3306" Expose this port if you'd like to dig around in the database
     restart: unless-stopped
     environment:
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=bitmagnet
-      - PGUSER=postgres
-    shm_size: 1g
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=bitmagnet
+      - MYSQL_USER=bitmagnet
+      - MYSQL_PASSWORD=bitmagnet
+    # These options are required by bitmagnet's full-text search layer:
+    # - innodb-ft-min-token-size=1 so that single-character CJK tokens are indexed
+    # - innodb-ft-enable-stopword=0 so that words like "the"/"in" remain searchable
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-ft-min-token-size=1
+      - --innodb-ft-enable-stopword=0
+      - --innodb-ft-max-token-size=84
+      - --default-authentication-plugin=mysql_native_password
     healthcheck:
       test:
         - CMD-SHELL
-        - pg_isready
+        - mysqladmin ping -h 127.0.0.1 -u root -proot
       start_period: 20s
       interval: 10s
+
+volumes:
+  mysql-data:
 ```
 
 After running `docker compose up -d` you should be able to access the web interface at `http://localhost:3333`. The DHT crawler should have started and you should see items appear in the web UI within around a minute.
@@ -74,7 +90,10 @@ docker compose up -d bitmagnet
 
 ## go install
 
-You can also install **bitmagnet** natively with `go install github.com/bitmagnet-io/bitmagnet`. If you choose this method you will need to [configure]({% link setup/configuration.md %}) (at a minimum) a Postgres instance for bitmagnet to connect to.
+You can also install **bitmagnet** natively with `go install github.com/bitmagnet-io/bitmagnet`. If you choose this method you will need to [configure]({% link setup/configuration.md %}) (at a minimum) a MySQL 8.0+ instance for bitmagnet to connect to.
+
+{: .note }
+**bitmagnet** requires **MySQL 8.0 or newer**. The database server must be started with `innodb_ft_min_token_size=1` and `innodb_ft_enable_stopword=0` for [text search]({% link guides/text-search.md %}) to work correctly; see [the text search guide]({% link guides/text-search.md %}) for details.
 
 ## Running the CLI
 

@@ -19,22 +19,19 @@ datasources:
     jsonData:
       minStep: "15s"
       backendType: "pyroscope"
-  - name: Postgres
-    type: postgres
-    url: postgres:5432
-    user: postgres
+  - name: MySQL
+    type: mysql
+    url: mysql:3306
+    user: bitmagnet
     editable: false
     secureJsonData:
-      password: postgres
+      password: bitmagnet
     jsonData:
       database: bitmagnet
-      sslmode: "disable" # disable/require/verify-ca/verify-full
       maxOpenConns: 100 # Grafana v5.4+
       maxIdleConns: 100 # Grafana v5.4+
       maxIdleConnsAuto: true # Grafana v9.5.1+
       connMaxLifetime: 14400 # Grafana v5.4+
-      postgresVersion: 1000 # 903=9.3, 904=9.4, 905=9.5, 906=9.6, 1000=10
-      timescaledb: false
   - name: Prometheus
     type: prometheus
     url: http://prometheus:9090

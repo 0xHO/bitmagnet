@@ -23,7 +23,7 @@ The example integration includes:
 - [Prometheus](https://prometheus.io/) - A time series database for metrics
 - [Loki](https://grafana.com/oss/loki/) - A log aggregation system
 - [Pyroscope](https://pyroscope.io/) - A continuous profiling tool
-- [Postgres exporter](https://github.com/prometheus-community/postgres_exporter) - Exposes Postgres metrics to Prometheus
+- [MySQL exporter](https://github.com/prometheus/mysqld_exporter) - Exposes MySQL metrics to Prometheus
 
 # Profiling with pprof
 

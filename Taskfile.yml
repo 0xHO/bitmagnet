@@ -129,25 +129,26 @@ tasks:
   export-data:
     cmds:
       - |
-        pg_dump \
-        --column-inserts \
-        --data-only \
-        --on-conflict-do-nothing \
-        --rows-per-insert=1000 \
-        --table=metadata_sources \
-        --table=content \
-        --table=content_attributes \
-        --table=content_collections \
-        --table=content_collections_content \
-        --table=torrent_sources \
-        --table=torrents \
-        --table=torrent_files \
-        --table=torrent_hints \
-        --table=torrent_contents \
-        --table=torrent_tags \
-        --table=torrents_torrent_sources \
-        --table=key_values \
+        mysqldump \
+        --complete-insert \
+        --no-create-info \
+        --skip-extended-insert \
+        --replace \
+        --skip-triggers \
         bitmagnet \
+        metadata_sources \
+        content \
+        content_attributes \
+        content_collections \
+        content_collections_content \
+        torrent_sources \
+        torrents \
+        torrent_files \
+        torrent_hints \
+        torrent_contents \
+        torrent_tags \
+        torrents_torrent_sources \
+        key_values \
         > export.sql
 
   create-migration:

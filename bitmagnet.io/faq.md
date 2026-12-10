@@ -21,7 +21,7 @@ No, it was designed to be self-hosted. The UI and API allow destructive actions,
 
 ## What are the system requirements for **bitmagnet**?
 
-As a rough guide, you should allow around 300MB RAM for BitMagnet, and at least 1GB RAM for the Postgres database. You should allow roughly 80GB of disk space per 10 million torrents, which should suffice for several months of crawling, however there is no upper limit to how many torrents might ultimately be crawled. The database will run fastest when it has plenty of RAM and a fast disk, preferably a SSD.
+As a rough guide, you should allow around 300MB RAM for BitMagnet, and at least 1GB RAM for the MySQL database. You should allow roughly 80GB of disk space per 10 million torrents, which should suffice for several months of crawling, however there is no upper limit to how many torrents might ultimately be crawled. The database will run fastest when it has plenty of RAM and a fast disk, preferably a SSD.
 
 ## I've started **bitmagnet** for the first time and am not seeing torrents right away, is something wrong?
 
@@ -51,7 +51,7 @@ The dashboard can be used to monitor queue throughput. On the queues dashboard, 
 
 ## Why doesn't **bitmagnet** show me exactly how many torrents it has indexed?
 
-Torrents are indexed to a Postgres database, and Postgres is notoriously slow in counting large numbers of rows. To provide acceptable performance, **bitmagnet** uses a strategy it calls a "budgeted count". This takes advantage of the fact that the Postgres query planner can provide an estimated count, along with the total cost of executing the count query. If the cost exceeds the budget, we return the estimate, and the UI will show an estimate symbol `~`. If the cost is within budget, we return the exact count. For large result sets, you will probably always be seeing an estimate.
+Torrents are indexed to a MySQL database, and MySQL is notoriously slow in counting large numbers of rows. To provide acceptable performance, **bitmagnet** uses a strategy it calls a "budgeted count". This takes advantage of the fact that the MySQL optimizer can provide an estimated count, along with the total cost of executing the count query. If the cost exceeds the budget, we return the estimate, and the UI will show an estimate symbol `~`. If the cost is within budget, we return the exact count. For large result sets, you will probably always be seeing an estimate.
 
 ## At what rate will **bitmagnet** crawl torrents from the DHT?
 

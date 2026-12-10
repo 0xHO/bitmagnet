@@ -10,7 +10,7 @@ redirect_from:
 
 # Backup, Restore & Merge
 
-It's a good idea to take periodic backups of the **bitmagnet** database. A system crash might corrupt the database, in which case you could see the dreaded `PANIC: could not locate a valid checkpoint record` when starting Postgres.
+It's a good idea to take periodic backups of the **bitmagnet** database. A system crash might corrupt the database, in which case MySQL may refuse to start, or start with the InnoDB tables in an inconsistent state.
 
 Perhaps you'd like to move your **bitmagnet** installation to a new server, or you'd like to merge the data from two **bitmagnet** installations.
 
@@ -20,7 +20,7 @@ This tutorial will show you how to backup, restore and merge **bitmagnet** datab
 
 > Pre-requisites
 >
-> - [x] You'll need to have `pg_dump` and `psql` installed. These are part of the PostgreSQL package. Use Google to find out how to install these tools on your operating system.
+> - [x] You'll need to have `mysqldump` and `mysql` installed. These are part of the MySQL client package. Use Google to find out how to install these tools on your operating system.
 
 ## Taking a backup
 
@@ -29,30 +29,37 @@ If you intend to import your backup to another **bitmagnet** instance, you shoul
 
 The following command will take a backup of the critical **bitmagnet** data and save it to a file named `export.sql`. (note this is not a full backup of the database which would include creation of tables, indexes etc.). By exporting with the `--data-only` flag the resulting file can be imported into a new or existing installation, after **bitmagnet** has run its migrations to set up the database and tables.
 
-Please refer to [the `pg_dump` documentation](https://www.postgresql.org/docs/current/app-pgdump.html) and ensure to specify the correct values (e.g. `host`, `username` and `password`) for the source database.
+Please refer to [the `mysqldump` documentation](https://dev.mysql.com/doc/refman/8.0/en/mysqldump.html) and ensure to specify the correct values (e.g. `host`, `user` and `password`) for the source database.
 
 ```sh
-pg_dump \
-        --column-inserts \
-        --data-only \
-        --on-conflict-do-nothing \
-        --rows-per-insert=1000 \
-        --table=metadata_sources \
-        --table=content \
-        --table=content_attributes \
-        --table=content_collections \
-        --table=content_collections_content \
-        --table=torrent_sources \
-        --table=torrents \
-        --table=torrent_files \
-        --table=torrent_hints \
-        --table=torrent_contents \
-        --table=torrent_tags \
-        --table=torrents_torrent_sources \
-        --table=key_values \
+mysqldump \
+        --complete-insert \
+        --no-create-info \
+        --skip-extended-insert \
+        --replace \
+        --skip-triggers \
+        --host=localhost \
+        --user=bitmagnet \
+        --password \
         bitmagnet \
+        metadata_sources \
+        content \
+        content_attributes \
+        content_collections \
+        content_collections_content \
+        torrent_sources \
+        torrents \
+        torrent_files \
+        torrent_hints \
+        torrent_contents \
+        torrent_tags \
+        torrents_torrent_sources \
+        key_values \
         > backup.sql
 ```
+
+{: .note }
+`--replace` emits `REPLACE INTO` statements, so that a backup can be restored into a database that already contains data without failing on duplicate primary keys. `--skip-extended-insert` writes one row per `INSERT` statement, which keeps the file readable and makes a partial restore easier.
 
 ## Restoring a backup, or merging into another **bitmagnet** instance
 
@@ -60,8 +67,8 @@ First, ensure you have a target **bitmagnet** instance up and running, _of the s
 
 The following command will import the backup file into the target database, merging the data with any existing data.
 
-Please refer to [the `psql` documentation](https://www.postgresql.org/docs/current/app-psql.html) and ensure to specify the correct values (e.g. `host`, `username` and `password`) for the target database.
+Please refer to [the `mysql` documentation](https://dev.mysql.com/doc/refman/8.0/en/mysql.html) and ensure to specify the correct values (e.g. `host`, `user` and `password`) for the target database.
 
 ```sh
-psql bitmagnet < backup.sql
+mysql --host=localhost --user=bitmagnet --password bitmagnet < backup.sql
 ```

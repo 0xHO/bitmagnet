@@ -10,8 +10,10 @@ nav_order: 2
 
 **bitmagnet** exposes quite a few configuration options. You shouldn't have to worry about most of them, but they are available for tinkering. If you're using the [example docker-compose file]({% link setup/installation.md %}#docker) then things _should_ "just work". I'll only cover only some of the more important options here:
 
-- `postgres.host`, `postgres.name` `postgres.user` `postgres.password` (default: `localhost`, `bitmagnet`, `postgres`, _empty_): Set these values to configure connection to your Postgres database.
-- `postgres.dsn`: Alternatively a Postgres Data Source Name (DSN) can be specified. If specified, all other `postgres.*` options are ignored.
+- `mysql.host`, `mysql.port`, `mysql.name`, `mysql.user`, `mysql.password` (default: `localhost`, `3306`, `bitmagnet`, `root`, _empty_): Set these values to configure connection to your MySQL database.
+- `mysql.dsn`: Alternatively a MySQL Data Source Name (DSN) can be specified, in the form `user:password@tcp(host:port)/database?params`. If specified, all other `mysql.*` options are ignored.
+- `mysql.tls_mode` (default: `disabled`): Controls TLS for the MySQL connection: `disabled`, `preferred`, `required`, `verify-ca` or `verify-identity`.
+- `mysql.connection_timeout` (default: `0`): Connection timeout, e.g. `10s`.
 - `tmdb.api_key`: This is quite an important one, please [see below](#obtaining-a-tmdb-api-key) for more details.
 - `tmdb.enabled` (default: `true`): Specify `false` to disable the TMDB API integration.
 - `dht_crawler.save_files_threshold` (default: `100`): Some torrents contain many thousands of files, which impacts performance and uses a lot of database disk space. This parameter sets a maximum limit for the number of files saved by the crawler with each torrent.

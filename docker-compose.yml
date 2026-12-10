@@ -13,12 +13,15 @@ services:
     environment:
       # Enable logging to rotating files for ingest to Loki:
       - LOG_FILE_ROTATOR_ENABLED=true
-      - POSTGRES_HOST=postgres
-      - POSTGRES_PASSWORD=postgres
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_USER=bitmagnet
+      - MYSQL_PASSWORD=bitmagnet
+      - MYSQL_NAME=bitmagnet
       # - TMDB_API_KEY=your_api_key
     network_mode: service:gluetun
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
       gluetun:
         condition: service_healthy
@@ -53,31 +56,42 @@ services:
     restart: always
     # Host names must be manually mapped here for bitmagnet to resolve them:
     extra_hosts:
-      - "postgres:192.168.55.11"
+      - "mysql:192.168.55.11"
     networks:
       bitmagnet:
         ipv4_address: 192.168.55.10
 
-  postgres:
-    image: postgres:16-alpine
-    container_name: bitmagnet-postgres
+  mysql:
+    image: mysql:8.0
+    container_name: bitmagnet-mysql
     volumes:
-      - ./data/postgres:/var/lib/postgresql/data
+      - mysql-data:/var/lib/mysql
     networks:
       bitmagnet:
         ipv4_address: 192.168.55.11
     ports:
-      - "5432:5432"
-    shm_size: 1g
+      - "3306:3306"
     restart: unless-stopped
     environment:
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=bitmagnet
-      - PGUSER=postgres
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=bitmagnet
+      - MYSQL_USER=bitmagnet
+      - MYSQL_PASSWORD=bitmagnet
+    # Server options required by bitmagnet's full-text search layer:
+    # - innodb_ft_min_token_size=1 so that single-character CJK tokens are indexed
+    # - innodb_ft_enable_stopword=0 so that words like "the"/"in" remain searchable
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-ft-min-token-size=1
+      - --innodb-ft-enable-stopword=0
+      - --innodb-ft-max-token-size=84
+      - --default-authentication-plugin=mysql_native_password
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -proot"]
       interval: 10s
       start_period: 20s
+      retries: 10
 
   # Optional observability services:
   # (ensure you have the config files in the `observability` directory in your project root)
@@ -117,7 +131,7 @@ services:
       HOSTNAME: grafana-agent
       AGENT_MODE: flow
       LOKI_HOST: loki:3100
-      POSTGRES_HOST: postgres:5432
+      MYSQL_HOST: mysql:3306
       REDIS_HOST: redis:6379
     # The bitmagnet host must be mapped to the gluetun container:
     extra_hosts:
@@ -178,16 +192,16 @@ services:
     networks:
       - bitmagnet
 
-  # Prometheus metrics for Postgres:
-  postgres-exporter:
-    image: prometheuscommunity/postgres-exporter:latest
-    container_name: bitmagnet-postgres-exporter
+  # Prometheus metrics for MySQL:
+  mysql-exporter:
+    image: prometheus/mysqld-exporter:latest
+    container_name: bitmagnet-mysql-exporter
     ports:
-      - 9187:9187
+      - 9104:9104
     environment:
-      DATA_SOURCE_NAME: "postgresql://postgres:postgres@postgres:5432/bitmagnet?sslmode=disable"
+      DATA_SOURCE_NAME: "bitmagnet:bitmagnet@tcp(mysql:3306)/bitmagnet"
     links:
-      - postgres
+      - mysql
       - prometheus
     networks:
       - bitmagnet
@@ -200,3 +214,7 @@ networks:
       config:
         - subnet: 192.168.55.0/24
           gateway: 192.168.55.1
+
+volumes:
+  mysql-data:
+
