@@ -127,6 +127,10 @@ linters:
         - name: unused-receiver
         - name: var-declaration
         - name: var-naming
+    usetesting:
+      # The module targets go 1.23, where testing.T.Context() does not exist yet,
+      # so tests have to keep using context.Background().
+      context-background: false
   exclusions:
     generated: lax
     presets:
