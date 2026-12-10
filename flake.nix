@@ -9,9 +9,9 @@
     ...
   }:
     flake-utils.lib.eachDefaultSystem (system: let
-    pkgs = import nixpkgs {
-      system = system;
-    };
+      pkgs = import nixpkgs {
+        system = system;
+      };
     in {
       formatter = pkgs.alejandra;
       devShells = {
@@ -22,14 +22,8 @@
             go-task
             golangci-lint
             jekyll
-            nodejs_22
-            nodePackages.prettier
-            protobuf
-            protoc-gen-go
             ruby
-          ] ++ (if stdenv.isLinux then [
-            chromium
-          ] else []);
+          ];
         };
       };
     });

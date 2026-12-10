@@ -4,119 +4,45 @@ tasks:
   gen:
     cmds:
       - task gen-go
-      - task gen-gorm
-      - task gen-gql-enums
-      - task gen-gql
-      - task gen-protoc
       - task gen-mockery
-      - task gen-classifier-schema
-      - task gen-webui-graphql
 
   gen-go:
     cmds:
       - go generate ./...
 
-  gen-gorm:
-    cmds:
-      - go run ./internal/dev gorm gen
-
-  gen-gql-enums:
-    cmds:
-      - go run ./internal/gql/enums/gen/genenums.go
-
-  gen-gql:
-    cmds:
-      - go run github.com/99designs/gqlgen generate --config ./internal/gql/gqlgen.yml
-
-  gen-protoc:
-    cmds:
-      - protoc --go_out=. ./internal/protobuf/bitmagnet.proto
-
   gen-mockery:
     cmds:
       - go run github.com/vektra/mockery/v2
 
-  gen-classifier-schema:
-    cmds:
-      - go run . classifier schema --format json > ./bitmagnet.io/schemas/classifier-0.1.json
-
-  gen-webui-graphql:
-    dir: ./webui
-    cmds:
-      - npm run graphql:codegen
-
-  i18n-extract:
-    dir: ./webui
-    cmds:
-      - npm run i18n:extract
-
   lint:
     cmds:
-      # Removing golang-ci lint as the Nix package is currently broken
-      # - task lint-golangci
-      - task lint-webui
-      - task lint-prettier
+      - task lint-golangci
 
   lint-golangci:
     cmds:
       - golangci-lint run --timeout=10m
 
-  lint-webui:
-    dir: ./webui
+  format:
     cmds:
-      - npm run lint
-
-  lint-prettier:
-    cmds:
-      - prettier --check .
+      - go fmt ./...
 
   test:
     cmds:
       - task test-go
-      - task test-webui
 
   test-go:
     cmds:
       - go test -v ./...
 
-  test-webui:
-    dir: ./webui
-    cmds:
-      - npm test
-    env:
-      CHROME_BIN: chromium
-
-  migrate:
-    cmds:
-      - go run ./internal/dev migrate up
-
   build:
     cmds:
       - go build -ldflags "-X github.com/bitmagnet-io/bitmagnet/internal/version.GitTag=$(git describe --tags --always --dirty)"
-
-  build-webui:
-    dir: ./webui
-    cmds:
-      - npm run build
 
   build-docsite:
     dir: ./bitmagnet.io
     cmds:
       - bundle install
       - bundle exec jekyll build
-
-  install-webui:
-    dir: ./webui
-    cmds:
-      - npm ci
-
-  serve-webui:
-    dir: ./webui
-    cmds:
-      - npm start -- --host {{.HOST}} --port {{.PORT}}
-    vars:
-      HOST: localhost
-      PORT: 3334
 
   serve-docsite:
     dir: ./bitmagnet.io
@@ -125,31 +51,6 @@ tasks:
     vars:
       HOST: localhost
       PORT: 3335
-
-  export-data:
-    cmds:
-      - |
-        mysqldump \
-        --complete-insert \
-        --no-create-info \
-        --skip-extended-insert \
-        --replace \
-        --skip-triggers \
-        bitmagnet \
-        metadata_sources \
-        content \
-        content_attributes \
-        content_collections \
-        content_collections_content \
-        torrent_sources \
-        torrents \
-        torrent_files \
-        torrent_hints \
-        torrent_contents \
-        torrent_tags \
-        torrents_torrent_sources \
-        key_values \
-        > export.sql
 
   create-migration:
     dir: ./migrations

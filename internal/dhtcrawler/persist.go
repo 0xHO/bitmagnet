@@ -179,7 +179,6 @@ func createTorrentModel(
 	}, nil
 }
 
-
 // runPersistSources waits on the persistSources channel for scraped torrents, and persists sources
 // (which includes discovery date, seeders and leechers) to the database in batches.
 func (c *crawler) runPersistSources(ctx context.Context) {
