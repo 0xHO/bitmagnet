@@ -93,7 +93,7 @@ func TestWith_Query(t *testing.T) {
 			wantArgs: []driver.Value{},
 		},
 		{
-			name: "When Materialized is true, then the CTE should be materialized",
+			name: "When Materialized is true, then the CTE should be materialized if the dialect supports it",
 			operation: func(db *gorm.DB) *gorm.DB {
 				return db.Clauses(With{
 					Materialized: true,
@@ -106,7 +106,8 @@ func TestWith_Query(t *testing.T) {
 					}},
 				}).Table("cte").Scan(nil)
 			},
-			want:     "WITH `cte` AS MATERIALIZED (SELECT * FROM `users` WHERE `name` = ?) SELECT * FROM `cte`",
+			// MySQL 8.0 does not support the MATERIALIZED modifier, so it is omitted.
+			want:     "WITH `cte` AS (SELECT * FROM `users` WHERE `name` = ?) SELECT * FROM `cte`",
 			wantArgs: []driver.Value{"WinterYukky"},
 		},
 	}

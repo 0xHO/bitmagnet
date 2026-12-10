@@ -5,7 +5,20 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-// Intersect is intersect clause
+// Intersect is the INTERSECT set operation.
+//
+// MySQL implements INTERSECT natively since 8.0.31, so the clause is emitted
+// as a plain set operator, exactly as it was on PostgreSQL:
+//
+//	SELECT * FROM `general_users` INTERSECT SELECT * FROM `admin_users`
+//
+// The clause is registered before the ORDER BY clause, so the left hand side
+// of the operation is the whole outer query (including its WHERE, GROUP BY and
+// HAVING clauses), and the ORDER BY / LIMIT clauses that follow apply to the
+// result of the set operation - the same semantics as in PostgreSQL.
+//
+// Note that MySQL 8.0.30 and older do not support the operator at all; the
+// minimum supported server version for this clause is MySQL 8.0.31.
 type Intersect struct {
 	Statements []clause.Expression
 }

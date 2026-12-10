@@ -1,19 +1,19 @@
 -- +goose Up
+-- +goose NO TRANSACTION
 -- +goose StatementBegin
 
 create table key_values
 (
-  key        text primary key,
-  value      text                     not null,
-  created_at timestamp with time zone not null,
-  updated_at timestamp with time zone not null
-);
-
+  `key`      varchar(64) primary key,
+  `value`    longtext      not null,
+  created_at datetime(6)  not null,
+  updated_at datetime(6)  not null
+) engine = InnoDB
+  default charset = utf8mb4 collate = utf8mb4_0900_ai_ci;
 -- +goose StatementEnd
 
 -- +goose Down
 -- +goose StatementBegin
 
-drop table key_values;
-
+drop table if exists key_values;
 -- +goose StatementEnd

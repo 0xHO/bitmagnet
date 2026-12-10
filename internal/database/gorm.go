@@ -9,7 +9,7 @@ import (
 	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
-	"gorm.io/driver/postgres"
+	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
 )
@@ -32,7 +32,7 @@ func New(p Params) Result {
 			if err != nil {
 				return nil, err
 			}
-			dialector := postgres.New(postgres.Config{
+			dialector := mysql.New(mysql.Config{
 				Conn: sqlDB,
 			})
 			gDB, dbErr := gorm.Open(dialector, &gorm.Config{
@@ -44,6 +44,9 @@ func New(p Params) Result {
 					},
 				}).GormLogger,
 				DisableAutomaticPing: true,
+				// TranslateError maps driver-specific errors to gorm's generic ones,
+				// e.g. MySQL error 1062 (ER_DUP_ENTRY) becomes gorm.ErrDuplicatedKey.
+				TranslateError: true,
 			})
 			if dbErr != nil {
 				return nil, dbErr

@@ -1,32 +1,19 @@
 -- +goose Up
+-- +goose NO TRANSACTION
 -- +goose StatementBegin
 
-CREATE OR REPLACE FUNCTION budgeted_count(
-    query text,
-    budget double precision,
-    OUT count integer,
-    OUT cost double precision,
-    OUT budget_exceeded boolean,
-    OUT plan jsonb
-) LANGUAGE plpgsql AS $$
-BEGIN
-    EXECUTE 'EXPLAIN (FORMAT JSON) ' || query INTO plan;
-    cost := plan->0->'Plan'->'Total Cost';
-    IF cost > budget THEN
-        count := plan->0->'Plan'->'Plan Rows';
-        budget_exceeded := true;
-    ELSE
-        EXECUTE 'SELECT count(*) FROM (' || query || ') AS subquery' INTO count;
-        budget_exceeded := false;
-    END IF;
-END;
-$$;
-
+-- The PostgreSQL plpgsql function budgeted_count(query, budget) used EXPLAIN (FORMAT JSON) to
+-- estimate the cost of an arbitrary query and to short-circuit the count when the plan cost
+-- exceeded the budget. MySQL has no equivalent server-side construct (no plpgsql, no
+-- EXPLAIN (FORMAT JSON) inside a stored routine), so the function is not created here.
+-- The budgeted count now lives in the Go application layer (dao/budgeted_count.go), which
+-- must be recalibrated against the MySQL optimiser cost model.
+select 1;
 -- +goose StatementEnd
 
 -- +goose Down
 -- +goose StatementBegin
 
-drop function if exists budgeted_count(text, double precision, OUT integer, OUT double precision, OUT boolean, OUT jsonb);
-
+-- No server-side function to drop; the Go implementation is the only implementation.
+select 1;
 -- +goose StatementEnd

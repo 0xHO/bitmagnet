@@ -91,7 +91,10 @@ func (cte CTE) Build(builder clause.Builder, materialized bool) {
 	// Latest versions of Postgres default to non-materialized CTEs, so we don't need to
 	// specify it explicitly. Sometimes you want to keep the optimisation fence though, in
 	// which case you can set the Materialized flag to true.
-	if materialized {
+	//
+	// MySQL 8.0 does not support the MATERIALIZED modifier of a common table expression
+	// (it rejects the keyword), so it is only written for dialects that support it.
+	if materialized && supportsMaterializedCTE(builder) {
 		if _, err := builder.WriteString("MATERIALIZED "); err != nil {
 			panic(err)
 		}
@@ -122,6 +125,26 @@ func (with With) MergeClause(clause *clause.Clause) {
 	}
 
 	clause.Expression = with
+}
+
+// supportsMaterializedCTE reports whether the dialect of the statement
+// supports the MATERIALIZED modifier of a common table expression.
+//
+// MySQL 8.0 does not support the keyword: it always materializes a CTE that
+// is referenced more than once and rejects the modifier, so it must not be
+// written for MySQL.
+func supportsMaterializedCTE(builder clause.Builder) bool {
+	stmt, ok := builder.(*gorm.Statement)
+	if !ok || stmt.DB == nil || stmt.DB.Dialector == nil {
+		return false
+	}
+
+	switch stmt.DB.Dialector.Name() {
+	case "mysql":
+		return false
+	default:
+		return true
+	}
 }
 
 // NewWith is easy to create new With

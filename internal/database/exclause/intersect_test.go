@@ -19,7 +19,6 @@ func TestIntersect_Query(t *testing.T) {
 		name      string
 		operation func(db *gorm.DB) *gorm.DB
 		want      string
-		wantErr   bool
 		wantArgs  []driver.Value
 	}{
 		{
@@ -72,8 +71,8 @@ func TestIntersect_Query(t *testing.T) {
 						},
 					}).Scan(nil)
 			},
-			want: "SELECT * FROM `general_users` INTERSECT SELECT * FROM `admin_users` " +
-				"INTERSECT SELECT * FROM `guest_users`",
+			want: "SELECT * FROM `general_users` INTERSECT SELECT * FROM " +
+				"`admin_users` INTERSECT SELECT * FROM `guest_users`",
 			wantArgs: []driver.Value{},
 		},
 	}
@@ -133,6 +132,7 @@ func TestNewIntersect(t *testing.T) {
 
 	type args struct {
 		subquery interface{}
+		args     []interface{}
 	}
 
 	tests := []struct {
@@ -156,12 +156,14 @@ func TestNewIntersect(t *testing.T) {
 		{
 			name: "When subquery is string, then statement is clause.Expr",
 			args: args{
-				subquery: "SELECT * FROM users",
+				subquery: "ALL ?",
+				args:     []interface{}{db.Table("users")},
 			},
 			want: Intersect{
 				Statements: []clause.Expression{
 					clause.Expr{
-						SQL: "SELECT * FROM users",
+						SQL:  "ALL ?",
+						Vars: []interface{}{db.Table("users")},
 					},
 				},
 			},
@@ -178,7 +180,7 @@ func TestNewIntersect(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			if got := NewIntersect(tt.args.subquery); !reflect.DeepEqual(got, tt.want) {
+			if got := NewIntersect(tt.args.subquery, tt.args.args...); !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("NewIntersect() = %v, want %v", got, tt.want)
 			}
 		})

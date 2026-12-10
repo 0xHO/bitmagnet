@@ -27,7 +27,7 @@ func New(p Params) Result {
 			time.Second*30,
 			time.Second*1,
 			health.Check{
-				Name:    "postgres",
+				Name:    "mysql",
 				Timeout: time.Second * 5,
 				Check: func(ctx context.Context) error {
 					db, dbErr := p.DB.Get()

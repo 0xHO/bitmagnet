@@ -34,8 +34,15 @@ type client struct {
 }
 
 func (c client) Request(ctx context.Context, req Request) ([]Bucket, error) {
+	// PostgreSQL used date_trunc(?, ts); MySQL uses DATE_FORMAT(ts, ?) with a
+	// format string derived from the bucket duration.
+	dateFormat, dateFormatErr := req.BucketDuration.DateFormat()
+	if dateFormatErr != nil {
+		return nil, dateFormatErr
+	}
+
 	params := []any{
-		req.BucketDuration,
+		dateFormat,
 	}
 
 	var conditions []string
@@ -60,7 +67,7 @@ func (c client) Request(ctx context.Context, req Request) ([]Bucket, error) {
 			sign = "<="
 		}
 
-		conditions = append(conditions, "updated_at "+sign+" (created_at + interval '1 hour')")
+		conditions = append(conditions, "updated_at "+sign+" (created_at + INTERVAL 1 HOUR)")
 	}
 
 	conditionClause := ""
@@ -71,8 +78,8 @@ func (c client) Request(ctx context.Context, req Request) ([]Bucket, error) {
 	var result []Bucket
 	if err := c.db.WithContext(ctx).Raw(`select
         source,
-        date_trunc(?, updated_at) as bucket,
-        updated_at > (created_at + interval '1 hour') as updated,
+        cast(date_format(updated_at, ?) as datetime) as bucket,
+        updated_at > (created_at + INTERVAL 1 HOUR) as updated,
         count(*) as count
         from torrents_torrent_sources
        `+

@@ -30,7 +30,39 @@ func BuildGenerator(db *gorm.DB) *gen.Generator {
 			}
 			return "string"
 		},
+		// MySQL reports the TEXT family as longtext/mediumtext/tinytext;
+		// PostgreSQL reported them all as "text".
+		"longtext": func(columnType gorm.ColumnType) (dataType string) {
+			if n, ok := columnType.Nullable(); ok && n {
+				return "NullString"
+			}
+			return "string"
+		},
+		"mediumtext": func(columnType gorm.ColumnType) (dataType string) {
+			if n, ok := columnType.Nullable(); ok && n {
+				return "NullString"
+			}
+			return "string"
+		},
+		"tinytext": func(columnType gorm.ColumnType) (dataType string) {
+			if n, ok := columnType.Nullable(); ok && n {
+				return "NullString"
+			}
+			return "string"
+		},
 		"bytea": func(gorm.ColumnType) (dataType string) {
+			return "[]byte"
+		},
+		"longblob": func(gorm.ColumnType) (dataType string) {
+			return "[]byte"
+		},
+		"mediumblob": func(gorm.ColumnType) (dataType string) {
+			return "[]byte"
+		},
+		"tinyblob": func(gorm.ColumnType) (dataType string) {
+			return "[]byte"
+		},
+		"blob": func(gorm.ColumnType) (dataType string) {
 			return "[]byte"
 		},
 	})

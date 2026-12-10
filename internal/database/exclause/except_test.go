@@ -19,7 +19,6 @@ func TestExcept_Query(t *testing.T) {
 		name      string
 		operation func(db *gorm.DB) *gorm.DB
 		want      string
-		wantErr   bool
 		wantArgs  []driver.Value
 	}{
 		{
@@ -86,7 +85,9 @@ func TestExcept_Query(t *testing.T) {
 				t.Fatalf("an error '%s' was not expected when opening a stub database connection", err)
 			}
 
-			defer mockDB.Close()
+			t.Cleanup(func() {
+				_ = mockDB.Close()
+			})
 
 			db, _ := gorm.Open(mysql.New(mysql.Config{
 				Conn:                      mockDB,
@@ -131,6 +132,7 @@ func TestNewExcept(t *testing.T) {
 
 	type args struct {
 		subquery interface{}
+		args     []interface{}
 	}
 
 	tests := []struct {
@@ -154,12 +156,14 @@ func TestNewExcept(t *testing.T) {
 		{
 			name: "When subquery is string, then statement is clause.Expr",
 			args: args{
-				subquery: "SELECT * FROM users",
+				subquery: "ALL ?",
+				args:     []interface{}{db.Table("users")},
 			},
 			want: Except{
 				Statements: []clause.Expression{
 					clause.Expr{
-						SQL: "SELECT * FROM users",
+						SQL:  "ALL ?",
+						Vars: []interface{}{db.Table("users")},
 					},
 				},
 			},
@@ -176,7 +180,7 @@ func TestNewExcept(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			if got := NewExcept(tt.args.subquery); !reflect.DeepEqual(got, tt.want) {
+			if got := NewExcept(tt.args.subquery, tt.args.args...); !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("NewExcept() = %v, want %v", got, tt.want)
 			}
 		})

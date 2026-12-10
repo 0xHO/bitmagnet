@@ -36,9 +36,16 @@ type client struct {
 }
 
 func (c client) Request(ctx context.Context, req Request) ([]Bucket, error) {
+	// PostgreSQL used date_trunc(?, ts); MySQL uses DATE_FORMAT(ts, ?) with a
+	// format string derived from the bucket duration.
+	dateFormat, dateFormatErr := req.BucketDuration.DateFormat()
+	if dateFormatErr != nil {
+		return nil, dateFormatErr
+	}
+
 	params := []any{
-		req.BucketDuration,
-		req.BucketDuration,
+		dateFormat,
+		dateFormat,
 	}
 
 	var conditions []string
@@ -72,10 +79,10 @@ func (c client) Request(ctx context.Context, req Request) ([]Bucket, error) {
 	var rawResult []rawBucket
 	if err := c.db.WithContext(ctx).Raw(`select queue,
         status,
-        date_trunc(?, created_at) as created_at_bucket,
-        date_trunc(?, ran_at) as ran_at_bucket,
+        cast(date_format(created_at, ?) as datetime) as created_at_bucket,
+        cast(date_format(ran_at, ?) as datetime) as ran_at_bucket,
         count(*) as count,
-        (date_part('epoch', sum(ran_at-run_after)) * INTERVAL '1 second') as latency
+        sum(timestampdiff(second, run_after, ran_at)) as latency
         from queue_jobs
        `+
 		conditionClause+

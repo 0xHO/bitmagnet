@@ -13,7 +13,7 @@ const TableNameQueueJob = "queue_jobs"
 
 // QueueJob mapped from table <queue_jobs>
 type QueueJob struct {
-	ID               string         `gorm:"column:id;primaryKey;default:gen_random_uuid();<-:false" json:"id"`
+	ID               string         `gorm:"column:id;primaryKey;default:(uuid());<-:false" json:"id"`
 	Fingerprint      string         `gorm:"column:fingerprint;not null;<-:create" json:"fingerprint"`
 	Queue            string         `gorm:"column:queue;not null;<-:create" json:"queue"`
 	Status           QueueJobStatus `gorm:"column:status;not null;default:pending" json:"status"`

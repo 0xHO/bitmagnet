@@ -48,7 +48,7 @@ func initGoose(logger *zap.SugaredLogger) {
 	goose.SetLogger(gooseLogger{logger})
 	goose.SetBaseFS(migrationssql.FS)
 
-	err := goose.SetDialect("postgres")
+	err := goose.SetDialect("mysql")
 	if err != nil {
 		panic(err)
 	}

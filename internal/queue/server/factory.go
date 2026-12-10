@@ -14,8 +14,7 @@ import (
 
 type Params struct {
 	fx.In
-	Query lazy.Lazy[*dao.Query]
-	// PgxPool  lazy.Lazy[*pgxpool.Pool]
+	Query    lazy.Lazy[*dao.Query]
 	Handlers []lazy.Lazy[handler.Handler] `group:"queue_handlers"`
 	Logger   *zap.SugaredLogger
 }
@@ -33,10 +32,6 @@ func New(p Params) Result {
 			"queue_server",
 			fx.Hook{
 				OnStart: func(context.Context) error {
-					// pool, err := p.PgxPool.Get()
-					// if err != nil {
-					// 	return err
-					// }
 					query, err := p.Query.Get()
 					if err != nil {
 						return err
@@ -50,9 +45,8 @@ func New(p Params) Result {
 						handlers = append(handlers, h)
 					}
 					srv := server{
-						stopped: stopped,
-						query:   query,
-						// pool:       pool,
+						stopped:    stopped,
+						query:      query,
 						handlers:   handlers,
 						gcInterval: time.Minute * 10,
 						logger:     p.Logger.Named("queue"),
