@@ -34,13 +34,13 @@ jobs:
           # The prebuilt golangci-lint binary is compiled with a specific Go
           # release and refuses to analyse a standard library that is newer
           # than the one it was built with.
-          go-version: '1.24'
+          go-version: "1.24"
           args: --timeout=10m
       - name: Set up Go for the lint output
         if: steps.golangci.outcome == 'failure'
         uses: actions/setup-go@v5
         with:
-          go-version: '1.24'
+          go-version: "1.24"
       - name: Publish the golangci-lint output
         if: steps.golangci.outcome == 'failure'
         run: |
