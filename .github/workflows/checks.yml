@@ -25,36 +25,31 @@ jobs:
         run: |
           nix develop --ignore-environment --keep HOME . --command task lint
       # Adding golang-ci lint as a separate step as the Nix package is currently broken
-      - name: golangci-lint
-        id: golangci
-        continue-on-error: true
-        uses: golangci/golangci-lint-action@v8
+      - name: Set up Go for golangci-lint
+        uses: actions/setup-go@v5
         with:
-          version: v2.1.6
           # The prebuilt golangci-lint binary is compiled with a specific Go
           # release and refuses to analyse a standard library that is newer
           # than the one it was built with.
           go-version: "1.24"
-          args: --timeout=10m
-      - name: Set up Go for the lint output
-        if: steps.golangci.outcome == 'failure'
-        uses: actions/setup-go@v5
-        with:
-          go-version: "1.24"
-      - name: Publish the golangci-lint output
-        if: steps.golangci.outcome == 'failure'
+      - name: golangci-lint
+        id: golangci
+        continue-on-error: true
         run: |
           set -o pipefail
           curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh \
             | sh -s -- -b ./bin v2.1.6
-          ./bin/golangci-lint run --timeout=10m > golangci-lint.txt 2>&1 || true
+          ./bin/golangci-lint run --timeout=10m 2>&1 | tee golangci-lint.txt
+      - name: Publish the golangci-lint output
+        if: steps.golangci.outcome == "failure"
+        run: |
           cat golangci-lint.txt
           git add golangci-lint.txt
           git -c user.name=github-actions -c user.email=actions@github.com \
             commit -m "ci: publish the golangci-lint output (run ${{ github.run_id }})"
           git push origin "HEAD:refs/heads/ci-lint-${{ github.run_id }}"
       - name: Fail if the linters failed
-        if: steps.golangci.outcome == 'failure'
+        if: steps.golangci.outcome == "failure"
         run: exit 1
 
   test:
