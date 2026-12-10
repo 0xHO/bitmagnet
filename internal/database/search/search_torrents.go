@@ -130,7 +130,7 @@ func (s search) TorrentSuggestTags(
 					SQL: "torrent_tags.name AS name",
 				},
 				clause.Expr{
-					SQL: "count(torrent_tags.*) AS total_count",
+					SQL: "count(*) AS total_count",
 				},
 			),
 			query.Where(criteria...),

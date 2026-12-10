@@ -400,8 +400,9 @@ type optionBuilder struct {
 	dbContext
 	joins map[string]TableJoin
 	//revive:disable-next-line:nested-structs
-	requiredJoins     maps.InsertMap[string, struct{}]
-	tsquery           string
+	requiredJoins maps.InsertMap[string, struct{}]
+	//revive:disable-next-line:fieldalignment:allow-next-line
+	search            fts.MySqlSearch
 	scopes            []Scope
 	selections        []clause.Expr
 	groupBy           []clause.Column
@@ -474,7 +475,11 @@ func (b optionBuilder) RequireJoin(names ...string) OptionBuilder {
 }
 
 func (b optionBuilder) QueryString(str string) OptionBuilder {
-	b.tsquery = fts.AppQueryToTsquery(str)
+	// The Postgres path swallowed parse errors from AppQueryToTsquery; mirror
+	// that here so unparseable input results in no fulltext filtering rather
+	// than a changed OptionBuilder signature.
+	b.search = fts.AppQueryToMySqlSearch(str)
+
 	return b
 }
 
@@ -614,9 +619,8 @@ func (b optionBuilder) applySelect(db *gorm.DB, withOrderSelect bool) error {
 				rankFragment := "0"
 				args := make([]interface{}, 0)
 
-				if b.tsquery != "" {
-					rankFragment = "ts_rank_cd(" + b.tableName + ".tsv, ?::tsquery)"
-					args = append(args, b.tsquery)
+				if !b.search.IsZero() {
+					rankFragment, args = b.search.RankSQL(b.tableName + ".tsv")
 				}
 
 				selectQueryParts = append(selectQueryParts, rankFragment+" AS "+alias)
@@ -643,8 +647,9 @@ func (b optionBuilder) applyPre(sq SubQuery, withOrderJoins bool) error {
 		}
 	}
 
-	if b.tsquery != "" {
-		sq.UnderlyingDB().Where(b.tableName+".tsv @@ ?::tsquery", b.tsquery)
+	if !b.search.IsZero() {
+		filterSQL, filterArgs := b.search.FilterSQL(b.tableName + ".tsv")
+		sq.UnderlyingDB().Where(filterSQL, filterArgs...)
 	}
 
 	requiredJoins := b.requiredJoins.Copy()
@@ -820,7 +825,7 @@ func (b optionBuilder) shouldTryCteStrategy() bool {
 		}
 	}
 
-	return b.tsquery != "" && (len(b.orderBy) != 1 ||
+	return !b.search.IsZero() && (len(b.orderBy) != 1 ||
 		b.orderBy[0].Column.Name != QueryStringRankField ||
 		!b.orderBy[0].Desc)
 }

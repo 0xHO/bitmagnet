@@ -86,6 +86,14 @@ func (l *queryLexer) readQueryToken() (TokenValue, bool) {
 			return TokenValue{l.Pos(), 1, TokenNegation, "-"}, true
 		}
 
+		if l.ReadChar('+') {
+			return TokenValue{l.Pos(), 1, TokenOperator, string(OperatorAnd)}, true
+		}
+
+		if l.ReadChar('-') {
+			return TokenValue{l.Pos(), 1, TokenNegation, "-"}, true
+		}
+
 		if l.ReadChar('*') {
 			return TokenValue{l.Pos(), 1, TokenWildcard, "*"}, true
 		}

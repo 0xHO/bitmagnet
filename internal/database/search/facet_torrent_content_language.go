@@ -1,8 +1,8 @@
 package search
 
 import (
+	"encoding/json"
 	"errors"
-	"fmt"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/database/query"
 	"github.com/bitmagnet-io/bitmagnet/internal/maps"
@@ -53,16 +53,25 @@ func (torrentContentLanguageFacet) Criteria(filter query.FacetFilter) []query.Cr
 			if len(langs) == 0 {
 				return query.AndCriteria{}, nil
 			}
-			array := "array["
-			for i, lang := range langs {
-				if i > 0 {
-					array += ","
-				}
-				array += fmt.Sprintf("'%s'", lang.ID())
+			ids := make([]string, 0, len(langs))
+			for _, lang := range langs {
+				ids = append(ids, lang.ID())
 			}
-			array += "]"
+			// The languages column is a JSON array of language codes.
+			//
+			// PostgreSQL: torrent_contents.languages ?| array['en','de']
+			//              (the jsonb "?|" operator: true if any of the given
+			//              strings is an element of the JSON array)
+			// MySQL:     JSON_OVERLAPS(torrent_contents.languages, CAST(? AS JSON))
+			//              (returns 1 if the two JSON arrays have at least one
+			//              element in common)
+			arrayJSON, marshalErr := json.Marshal(ids)
+			if marshalErr != nil {
+				return nil, marshalErr
+			}
 			return query.RawCriteria{
-				Query: "torrent_contents.languages ?| " + array,
+				Query: "JSON_OVERLAPS(torrent_contents.languages, CAST(? AS JSON))",
+				Args:  []interface{}{string(arrayJSON)},
 				Joins: maps.NewInsertMap(
 					maps.MapEntry[string, struct{}]{Key: model.TableNameTorrentContent},
 				),

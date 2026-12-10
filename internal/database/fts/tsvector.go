@@ -4,14 +4,12 @@ import (
 	"context"
 	"database/sql/driver"
 	"errors"
-	"fmt"
 	"regexp"
 	"sort"
 	"strings"
 	"unicode"
 
 	"github.com/bitmagnet-io/bitmagnet/internal/lexer"
-	"github.com/bitmagnet-io/bitmagnet/internal/maps"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -44,84 +42,53 @@ func (v Tsvector) Copy() Tsvector {
 	return c
 }
 
+// String serializes the vector as a plain, position-ordered token string
+// ("the matrix movie"), which is what the InnoDB fulltext parser indexes on
+// the tsv longtext column. InnoDB derives token positions from word order and
+// has no lexeme weights, so position/weight metadata present in Postgres
+// tsvector (kept in the struct for upstream compatibility) is not written
+// here.
 func (v Tsvector) String() string {
-	entries := make([]maps.MapEntry[string, []TsvectorLabel], 0, len(v))
-
-	for lexeme, labelsMap := range v {
-		n := len(labelsMap)
-		if n == 0 {
-			n = 1
-		}
-
-		labels := make([]TsvectorLabel, 0, n)
-		if len(labelsMap) == 0 {
-			labels = append(labels, TsvectorLabel{0, TsvectorWeightD})
-		} else {
-			for pos, weight := range labelsMap {
-				labels = append(labels, TsvectorLabel{pos, weight})
-			}
-
-			sort.Slice(labels, func(i, j int) bool {
-				return labels[i].Position < labels[j].Position
-			})
-		}
-
-		entries = append(entries, maps.MapEntry[string, []TsvectorLabel]{
-			Key:   lexeme,
-			Value: labels,
-		})
+	type occurrence struct {
+		position int
+		lexeme   string
 	}
 
-	sort.Slice(entries, func(i, j int) bool {
-		return entries[i].Key < entries[j].Key
+	occurrences := make([]occurrence, 0, len(v))
+	for lexeme, labelsMap := range v {
+		for pos := range labelsMap {
+			occurrences = append(occurrences, occurrence{position: pos, lexeme: lexeme})
+		}
+	}
+
+	sort.Slice(occurrences, func(i, j int) bool {
+		if occurrences[i].position != occurrences[j].position {
+			return occurrences[i].position < occurrences[j].position
+		}
+		return occurrences[i].lexeme < occurrences[j].lexeme
 	})
 
-	parts := make([]string, 0, len(entries))
-
-	for _, entry := range entries {
-		var labels []string
-
-		for _, l := range entry.Value {
-			if l.Position == 0 {
-				continue
-			}
-
-			label := fmt.Sprintf("%d", l.Position)
-			if l.Weight != TsvectorWeightD {
-				label += string(l.Weight)
-			}
-
-			labels = append(labels, label)
-		}
-
-		part := quoteLexeme(entry.Key, true)
-		if len(labels) > 0 {
-			part = fmt.Sprintf("%s:%s", part, strings.Join(labels, ","))
-		}
-
-		parts = append(parts, part)
+	parts := make([]string, 0, len(occurrences))
+	for _, o := range occurrences {
+		parts = append(parts, o.lexeme)
 	}
 
 	return strings.Join(parts, " ")
 }
 
+// ParseTsvector parses the plain, position-ordered token string stored in the
+// MySQL tsv longtext column. Lexeme positions are taken from token order
+// (InnoDB derives them the same way); weights are not serialized, so each
+// token gets the default weight.
 func ParseTsvector(str string) (Tsvector, error) {
-	l := tsvectorLexer{newLexer(strings.TrimSpace(str))}
 	tsv := Tsvector{}
 
-	for !l.IsEOF() {
-		word, posWeights, err := l.readTsvPart()
-		if err != nil {
-			return nil, fmt.Errorf("error at position %d: %w", l.Pos(), err)
+	for i, lexeme := range strings.Fields(strings.TrimSpace(str)) {
+		if _, ok := tsv[lexeme]; !ok {
+			tsv[lexeme] = make(map[int]TsvectorWeight)
 		}
 
-		if _, ok := tsv[word]; !ok {
-			tsv[word] = make(map[int]TsvectorWeight)
-		}
-
-		for _, posWeight := range posWeights {
-			tsv[word][posWeight.Position] = posWeight.Weight
-		}
+		tsv[lexeme][i+1] = TsvectorWeightA
 	}
 
 	return tsv, nil
@@ -246,8 +213,14 @@ func (v *Tsvector) Scan(val interface{}) error {
 		return nil
 	}
 
-	str, ok := val.(string)
-	if !ok {
+	// The MySQL driver returns longtext as []byte.
+	var str string
+	switch t := val.(type) {
+	case string:
+		str = t
+	case []byte:
+		str = string(t)
+	default:
 		return errors.New("invalid type")
 	}
 
@@ -261,17 +234,17 @@ func (v *Tsvector) Scan(val interface{}) error {
 	return nil
 }
 
-func (Tsvector) Value() (driver.Value, error) {
-	return nil, errors.New("cannot get value")
+func (v Tsvector) Value() (driver.Value, error) {
+	return v.String(), nil
 }
 
 func (Tsvector) GormDataType() string {
-	return "tsvector"
+	return "longtext"
 }
 
 func (v Tsvector) GormValue(context.Context, *gorm.DB) clause.Expr {
 	return clause.Expr{
-		SQL:  "?::tsvector",
+		SQL:  "?",
 		Vars: []interface{}{v.String()},
 	}
 }
