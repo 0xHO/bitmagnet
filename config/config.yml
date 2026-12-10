@@ -1,0 +1,13 @@
+# Crawler-only configuration.
+#
+# The bootstrap nodes are pinned to literal IP addresses on purpose: the
+# upstream DNS on this network resolves the well known DHT router hostnames
+# to synthetic 198.18.0.0/15 addresses, so name based bootstrap never
+# reaches a real node.
+dht_crawler:
+  bootstrap_nodes:
+    - 87.98.162.88:6881
+    - 212.129.33.59:6881
+    - 46.226.109.150:51413
+log:
+  level: debug

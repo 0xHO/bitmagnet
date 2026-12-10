@@ -72,15 +72,20 @@ func ignoreReadFromError(err error) bool {
 }
 
 func addrPortToSockaddr(addr netip.AddrPort) (windows.Sockaddr, error) {
-	if addr.Addr().Is4() {
+	// Addresses parsed from the network are often IPv4-mapped IPv6
+	// (::ffff:1.2.3.4). The socket is AF_INET, so the mapping must be
+	// removed before the address can be converted to a sockaddr.
+	ip := addr.Addr().Unmap()
+
+	if ip.Is4() {
 		return &windows.SockaddrInet4{
-			Addr: addr.Addr().As4(),
+			Addr: ip.As4(),
 			Port: int(addr.Port()),
 		}, nil
 	}
-	if addr.Addr().Is6() {
+	if ip.Is6() {
 		return &windows.SockaddrInet6{
-			Addr: addr.Addr().As16(),
+			Addr: ip.As16(),
 			Port: int(addr.Port()),
 		}, nil
 	}
