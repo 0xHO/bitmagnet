@@ -74,6 +74,7 @@ func New() fx.Option {
 			configFilePath = legacyPath
 		}
 	}
+
 	if configErr == nil {
 		options = append(options,
 			fx.Provide(

@@ -12,10 +12,10 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/anacrolix/torrent/bencode"
-	"github.com/anacrolix/torrent/peer_protocol"
 	"github.com/0xHO/dhtcrawler/internal/protocol"
 	"github.com/0xHO/dhtcrawler/internal/protocol/metainfo"
+	"github.com/anacrolix/torrent/bencode"
+	"github.com/anacrolix/torrent/peer_protocol"
 )
 
 type Requester interface {

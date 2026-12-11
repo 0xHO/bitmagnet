@@ -6,11 +6,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/anacrolix/dht/v2/krpc"
 	"github.com/0xHO/dhtcrawler/internal/protocol"
 	"github.com/0xHO/dhtcrawler/internal/protocol/dht"
 	"github.com/0xHO/dhtcrawler/internal/protocol/dht/ktable"
 	ktable_mocks "github.com/0xHO/dhtcrawler/internal/protocol/dht/ktable/mocks"
+	"github.com/anacrolix/dht/v2/krpc"
 	"github.com/stretchr/testify/assert"
 )
 

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/anacrolix/torrent/bencode"
 	"github.com/0xHO/dhtcrawler/internal/protocol"
+	"github.com/anacrolix/torrent/bencode"
 	qt "github.com/frankban/quicktest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

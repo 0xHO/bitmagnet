@@ -8,9 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/anacrolix/torrent/bencode"
 	"github.com/0xHO/dhtcrawler/internal/protocol/dht"
 	"github.com/0xHO/dhtcrawler/internal/protocol/dht/responder"
+	"github.com/anacrolix/torrent/bencode"
 	"go.uber.org/zap"
 )
 

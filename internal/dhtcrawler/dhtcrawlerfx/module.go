@@ -4,10 +4,10 @@ import (
 	"net"
 	"net/netip"
 
-	adht "github.com/anacrolix/dht/v2"
 	"github.com/0xHO/dhtcrawler/internal/config/configfx"
 	"github.com/0xHO/dhtcrawler/internal/dhtcrawler"
 	"github.com/0xHO/dhtcrawler/internal/dhtcrawler/dhtcrawlerhealthcheck"
+	adht "github.com/anacrolix/dht/v2"
 	"go.uber.org/fx"
 )
 
