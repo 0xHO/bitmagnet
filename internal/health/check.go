@@ -514,7 +514,7 @@ func executeCheckFunc(ctx context.Context, check *Check) error {
 		defer func() {
 			if !check.DisablePanicRecovery {
 				if r := recover(); r != nil {
-					// TODO(bitmagnet-fork): no configurable panic-handler option → developers
+					// TODO(dhtcrawler-fork): no configurable panic-handler option → developers
 					// cannot decide what to do with panics; add the option when justified.
 					err, ok := r.(error)
 					if ok {

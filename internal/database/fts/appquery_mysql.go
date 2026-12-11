@@ -4,7 +4,7 @@ import (
 	"strings"
 )
 
-// MySQLSearch is the InnoDB FULLTEXT compilation of a bitmagnet app query
+// MySQLSearch is the InnoDB FULLTEXT compilation of a DHTCrawler app query
 // string (the same dialect accepted by AppQueryToTsquery). Clauses are a
 // disjunctive normal form: disjuncts joined in SQL with OR, each disjunct
 // matched by one BOOLEAN MODE MATCH so the fulltext index stays usable (two
