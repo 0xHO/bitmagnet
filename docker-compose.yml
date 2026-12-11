@@ -1,4 +1,4 @@
-# Crawler-only deployment: DHT crawler + local queue workers + MySQL.
+# Crawler-only deployment: DHT crawler + HTTP server + MySQL.
 # Build locally: docker compose build && docker compose up -d
 
 services:
