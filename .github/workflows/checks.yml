@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - develop
   pull_request:
 
 jobs:
@@ -88,3 +87,24 @@ jobs:
             commit -m "ci: upload generated diff (run ${{ github.run_id }})"
           git push origin "HEAD:refs/heads/ci-diff-${{ github.run_id }}"
           exit 1
+
+  commit-message:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check commit messages
+        env:
+          BASE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          # On first pushes or force-pushes the recorded base may be missing or
+          # unreachable; fall back to the head commit alone.
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
+            || ! git cat-file -e "$BASE" 2>/dev/null; then
+            BASE="$(git rev-parse "${HEAD_SHA}^")"
+          fi
+          scripts/githooks/commit-msg --range "${BASE}..${HEAD_SHA}"
