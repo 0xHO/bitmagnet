@@ -19,12 +19,9 @@ func ReleaseYearFacet(options ...query.FacetOption) query.Facet {
 				query.FacetHasKey(ReleaseYearFacetKey),
 				query.FacetHasLabel("Release Year"),
 				query.FacetUsesOrLogic(),
-				// avoids counting different versions of the same piece of content,
-				// but has issues when combined with other filters:
-				// query.FacetHasAggregationOption(
-				// 	query.Table(model.TableNameContent),
-				// 	ContentCoreJoins(),
-				// ),
+				// avoids counting different versions of the same piece of content; the
+				// per-content aggregation alternative breaks when combined with other
+				// filters (see git history for the reverted attempt).
 			}, options...)...,
 		),
 		field: "release_year",

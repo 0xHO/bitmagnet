@@ -37,7 +37,6 @@ func TorrentContentEpisodesCriteria(episodes model.Episodes) query.Criteria {
 					keyParts = append(keyParts, fmt.Sprintf("\"%d\":{}", e))
 				}
 
-				// PostgreSQL: torrent_contents.episodes #> '{1}' @> '{"2":{},"3":{}}'::jsonb
 				// MySQL:     JSON_CONTAINS(
 				//            JSON_EXTRACT(torrent_contents.episodes, '$."1"'), '{"2":{},"3":{}}')
 				and = append(and, query.DBCriteria{
