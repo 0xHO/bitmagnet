@@ -27,7 +27,7 @@ import (
 // - First two digits for the major version number
 // - Last two digits for the minor version number
 // - Patch version number is not encoded.
-const idClientPart = "-BM0001-"
+const idClientPart = "-DC0001-"
 
 func RandomNodeID() (id ID) {
 	_, _ = crand.Read(id[:])

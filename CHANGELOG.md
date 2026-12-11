@@ -15,6 +15,7 @@ fork 版本号沿用上游 `v0.10.x` 线。
 - 运行时标识随改名：数据库名与用户 `dhtcrawler`、xdg 配置目录 `~/.config/dhtcrawler`（保留旧路径回退读取）、Prometheus namespace `dhtcrawler`、健康检查 `name` 字段 `dhtcrawler`（`8d5d129`）
 - 文档站目录 `bitmagnet.io/` → `docs/`（`3ad12e8`）；Pages 工作流触发分支改为 `main`（改名后 `bitmagnet.io` 分支已不存在）
 - 文档按本 fork 现状重写：删除 web UI、GraphQL、Torznab、`/import`、分类器、仪表盘与 CLI 相关页面与文案（本 fork 无 CLI，worker 随进程自动启动）
+- DHT 客户端标识随改名切换：node ID 后缀与 peer ID 前缀由 `-BM0001-` 改为 `-DC0001-`（网络可见的身份变更，旧身份记录不再可比对）
 
 **破坏性变更**：存储仅支持 MySQL 8——PostgreSQL 支持已完全移除（`bbccada`）；
 现有部署需新建 MySQL 库并全量重新同步。
@@ -48,3 +49,6 @@ fork 版本号沿用上游 `v0.10.x` 线。
 - MySQL 以全文检索参数启动、生成模型重新生成（`758c575`）
 - 恢复上游 mock 导入布局（`9d69815`）
 - `NullUint64.Scan` 的 nilerr/wsl lint 告警清零（`6c6ea09`）
+- 种子/文件名超长导致写入失败：`torrents.name` 与 `torrent_files.path` 由
+  `varchar(191)` 放宽为 `longtext`（路径唯一性改由 `path_hash` 生成列承担，
+  `ef28fd1`）
