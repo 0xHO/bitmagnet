@@ -4,9 +4,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/adrg/xdg"
 	"github.com/0xHO/dhtcrawler/internal/config"
 	"github.com/0xHO/dhtcrawler/internal/config/configresolver"
+	"github.com/adrg/xdg"
 	"github.com/go-playground/validator/v10"
 	"go.uber.org/fx"
 )
@@ -64,7 +64,17 @@ func New() fx.Option {
 			},
 		),
 	)
-	if configFilePath, err := xdg.ConfigFile("bitmagnet/config.yml"); err == nil {
+	// The xdg config directory moves from bitmagnet/ to dhtcrawler/ with the
+	// rename to DHTCrawler. Prefer the new location; fall back to the legacy
+	// path when it holds a config file so pre-rename deployments keep working.
+	configFilePath, configErr := xdg.ConfigFile("dhtcrawler/config.yml")
+	if configErr == nil && !fileExists(configFilePath) {
+		legacyPath, legacyErr := xdg.ConfigFile("bitmagnet/config.yml")
+		if legacyErr == nil && fileExists(legacyPath) {
+			configFilePath = legacyPath
+		}
+	}
+	if configErr == nil {
 		options = append(options,
 			fx.Provide(
 				fx.Annotated{
@@ -98,6 +108,17 @@ func ReadOsEnv() map[string]string {
 	}
 
 	return env
+}
+
+// fileExists reports whether path points at an existing regular file. It
+// separates "xdg just created the directory" from "the user really has a
+// config file here", which is what the fallback above needs.
+func fileExists(path string) bool {
+	if _, err := os.Stat(path); err != nil {
+		return false
+	}
+
+	return true
 }
 
 const extraFilesKey = "EXTRA_CONFIG_FILES"

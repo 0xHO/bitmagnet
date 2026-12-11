@@ -35,7 +35,7 @@ type Result struct {
 }
 
 const (
-	namespace = "bitmagnet"
+	namespace = "dhtcrawler"
 	subsystem = "dht_server"
 )
 

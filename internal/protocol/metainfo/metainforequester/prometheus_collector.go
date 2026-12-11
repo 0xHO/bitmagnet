@@ -18,7 +18,7 @@ type prometheusCollector struct {
 }
 
 const (
-	namespace = "bitmagnet"
+	namespace = "dhtcrawler"
 	subsystem = "meta_info_requester"
 )
 

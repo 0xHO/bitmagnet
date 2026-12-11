@@ -28,7 +28,7 @@ func NewDefaultConfig() Config {
 		Host: "localhost",
 		User: "root",
 		Port: 3306,
-		Name: "bitmagnet",
+		Name: "dhtcrawler",
 	}
 }
 

@@ -14,7 +14,7 @@ type Result struct {
 func New() Result {
 	return Result{
 		HealthOption: health.WithInfo(map[string]any{
-			"name":    "bitmagnet",
+			"name":    "dhtcrawler",
 			"version": version.GitTag,
 		}),
 	}

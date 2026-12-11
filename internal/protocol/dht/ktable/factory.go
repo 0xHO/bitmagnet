@@ -89,7 +89,7 @@ func New(p Params) Result {
 }
 
 const (
-	namespace = "bitmagnet"
+	namespace = "dhtcrawler"
 	subsystem = "dht_ktable"
 )
 

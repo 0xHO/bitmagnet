@@ -17,7 +17,7 @@ type Result struct {
 	Registry lazy.Lazy[*prometheus.Registry]
 }
 
-const Namespace = "bitmagnet"
+const Namespace = "dhtcrawler"
 
 func New(p Params) (Result, error) {
 	return Result{
