@@ -1,0 +1,43 @@
+# Changelog
+
+本 fork 面向用户的变更全部记录在此。fork 历史始于上游基线 `e31b30d`（见
+[README.md](README.md) 的 Fork notice 段）；条目链接本 fork `main` 上的提交。
+fork 版本号沿用上游 `v0.10.x` 线。
+
+遵循 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)；分类顺序与空分类
+省略规则见本机 git-workflow 规范。
+
+## [Unreleased]
+
+**破坏性变更**：存储仅支持 MySQL 8——PostgreSQL 支持已完全移除（`bbccada`）；
+现有部署需新建 MySQL 库并全量重新同步。
+
+### Added
+
+- 以 MySQL 8 作为主数据库后端（`bbccada`），全文检索改用 InnoDB FULLTEXT
+  索引（`4caf335`）
+
+### Changed
+
+- 全部迁移压缩为单一 MySQL 方言基线（`1ddc498`）
+- 运行面裁剪为「仅 DHT crawler + HTTP server」：最小 fx 入口，其余子系统
+  启动即停（`1d2a93c`）
+- 数据库健康检查组件由 `postgres` 更名为 `mysql`（`73cb0e2`）
+
+### Removed
+
+- PostgreSQL 后端支持（`bbccada`）
+- GraphQL 服务面：gqlfx、resolvers、gql.gen 与手写转换器（`d813f43`）
+- Web UI、cobra/dev 模块、reprocess CLI 与队列化应用装配（`1d2a93c`）
+- 内容分类器与队列流水线，含 tmdb、protobuf 等包（`9f01709`）
+
+### Fixed
+
+- DHT ping 可达 AF_INET 套接字：发送前解除 IPv4-mapped IPv6 地址映射（`f236130`）
+- compose 栈可实际启动：apk 镜像源、网络子网、MySQL 触发器开关、单 HTTP
+  端口（`62da7f1`）
+- 全新库引导不再因重复 `-- +goose Up` 标注失败（`a4c0580`）
+- 可空 uint/float 列改按 int64/float64 写入；fx 启动加 10 分钟时限（`b0f400a`）
+- MySQL 以全文检索参数启动、生成模型重新生成（`758c575`）
+- 恢复上游 mock 导入布局（`9d69815`）
+- `NullUint64.Scan` 的 nilerr/wsl lint 告警清零（`6c6ea09`）
