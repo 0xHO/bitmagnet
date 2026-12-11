@@ -1,8 +1,8 @@
-# bitmagnet
+# DHTCrawler
 
-A self-hosted BitTorrent indexer, DHT crawler, content classifier and torrent search engine with web UI, GraphQL API and Servarr stack integration.
+A self-hosted BitTorrent DHT crawler with a local HTTP API and MySQL 8 storage. This fork keeps only the crawler slice of bitmagnet: the content classifier, GraphQL API, web UI, torznab feed and queue workers of the original project are not built here.
 
-Visit the website at [bitmagnet.io](https://bitmagnet.io).
+Docs: [0xHO.github.io/dht-crawler](https://0xHO.github.io/dht-crawler/) (site source in [docs/](docs/)). The original project lives at [bitmagnet.io](https://bitmagnet.io).
 
 ## Fork notice
 
@@ -14,3 +14,12 @@ server. Changes are not merged back upstream; upstream updates are cherry-picked
 manually when needed. Fork versions follow the upstream `v0.10.x` line; notable
 fork changes are listed in [CHANGELOG.md](CHANGELOG.md). 本 fork 独立维护、不再向
 上游合并，升级按上游版本线对照功能选择性摘取。
+## Naming and licence
+
+The fork was named bitmagnet until 2026-12-11, when the crawler-only surface
+was renamed to DHTCrawler. [LICENSE](LICENSE) keeps
+`Copyright (c) 2023 bitmagnet contributors` verbatim and first, with
+`Copyright (c) 2026 0xHO` appended below it; the MIT terms are unchanged.
+Upstream attribution stays in code comments where it explains provenance, and
+info ids still carry the upstream `-BM0001-` magic so databases written before
+the rename stay readable.
