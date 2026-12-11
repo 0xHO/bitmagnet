@@ -1,8 +1,8 @@
-title: bitmagnet
+title: DHTCrawler
 tagline: "Self-hosted BitTorrent indexer, DHT crawler, content classifier and torrent search engine"
 description: "A self-hosted BitTorrent indexer, DHT crawler, content classifier and torrent search engine with web UI, GraphQL API and Servarr stack integration."
-baseurl: ""
-url: "https://bitmagnet.io"
+baseurl: "/dht-crawler/"
+url: "https://0xHO.github.io"
 markdown: kramdown
 theme: just-the-docs
 callouts_level: quiet # or loud
@@ -25,7 +25,7 @@ nav_external_links:
   - title: Discord
     url: https://discord.gg/6mFNszX8qM
   - title: GitHub
-    url: https://github.com/bitmagnet-io/bitmagnet
+    url: https://github.com/0xHO/dht-crawler
   - title: OpenCollective
     url: https://opencollective.com/bitmagnet
 favicon_ico: "/assets/images/favicon.png"

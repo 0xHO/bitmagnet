@@ -39,13 +39,13 @@ tasks:
       - go build -ldflags "-X github.com/bitmagnet-io/bitmagnet/internal/version.GitTag=$(git describe --tags --always --dirty)"
 
   build-docsite:
-    dir: ./bitmagnet.io
+    dir: ./docs
     cmds:
       - bundle install
       - bundle exec jekyll build
 
   serve-docsite:
-    dir: ./bitmagnet.io
+    dir: ./docs
     cmds:
       - bundle exec jekyll serve --host {{.HOST}} --port {{.PORT}} --livereload
     vars:

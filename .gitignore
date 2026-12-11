@@ -4,7 +4,7 @@
 .idea
 /data
 /bitmagnet
-/bitmagnet.io/_site
+/docs/_site
 /export.sql
 dump.rdb
 .jekyll-cache
@@ -40,3 +40,6 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+/_site/
+/tmp/
