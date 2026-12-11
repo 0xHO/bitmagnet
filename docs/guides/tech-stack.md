@@ -1,6 +1,6 @@
 ---
 title: Tech Stack
-description: The technology stack used in bitmagnet
+description: The technology stack used in DHTCrawler
 parent: Guides
 layout: default
 nav_order: 10
@@ -28,7 +28,6 @@ Some key libraries used include:
 - [gin](https://gin-gonic.com/) for the HTTP server
 - [goose](https://pressly.github.io/goose/) for database migrations
 - [gorm](https://gorm.io/) for database access
-- [gqlgen](https://gqlgen.com/) for the GraphQL server implementation
 - [rex](https://github.com/hedhyw/rex) a regular expression library that makes some of the monstrous classification regexes more manageable
 - [urfave/cli](https://cli.urfave.org/) for the command line interface
 - [zap](https://github.com/uber-go/zap) for logging

@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Configuration options for bitmagnet
+description: Configuration options for DHTCrawler
 parent: Setup
 layout: default
 nav_order: 2
@@ -8,9 +8,9 @@ nav_order: 2
 
 # Configuration
 
-**bitmagnet** exposes quite a few configuration options. You shouldn't have to worry about most of them, but they are available for tinkering. If you're using the [example docker-compose file]({% link setup/installation.md %}#docker) then things _should_ "just work". I'll only cover only some of the more important options here:
+**DHTCrawler** exposes quite a few configuration options. You shouldn't have to worry about most of them, but they are available for tinkering. If you're using the [example docker-compose file]({% link setup/installation.md %}#docker) then things _should_ "just work". I'll only cover only some of the more important options here:
 
-- `mysql.host`, `mysql.port`, `mysql.name`, `mysql.user`, `mysql.password` (default: `localhost`, `3306`, `bitmagnet`, `root`, _empty_): Set these values to configure connection to your MySQL database.
+- `mysql.host`, `mysql.port`, `mysql.name`, `mysql.user`, `mysql.password` (default: `localhost`, `3306`, `dhtcrawler`, `root`, _empty_): Set these values to configure connection to your MySQL database.
 - `mysql.dsn`: Alternatively a MySQL Data Source Name (DSN) can be specified, in the form `user:password@tcp(host:port)/database?params`. If specified, all other `mysql.*` options are ignored.
 - `mysql.tls_mode` (default: `disabled`): Controls TLS for the MySQL connection: `disabled`, `preferred`, `required`, `verify-ca` or `verify-identity`.
 - `mysql.connection_timeout` (default: `0`): Connection timeout, e.g. `10s`.
@@ -22,14 +22,10 @@ nav_order: 2
 - `log.development` (default: `false`): If you're developing you may want to enable this flag to enable more verbose output such as stack traces.
 - `log.json` (default: `false`): By default logs are output in a pretty format with colors; enable this flag if you'd prefer plain JSON.
 - `log.file_rotator.enabled` (default: `false`): If true, logs will be output to rotating log files at level `log.file_rotator.level` in the `log.file_rotator.path` directory, allowing forwarding to a logs aggregator (see [the observability guide](/guides/observability-telemetry.html)).
-- `http_server.options` (default `["*"]`): A list of enabled HTTP server components. By default all are enabled. Components include: `cors`, `pprof`, `graphql`, `import`, `prometheus`, `torznab`, `status`, `webui`.
+- `http_server.options` (default `["*"]`): A list of enabled HTTP server components. By default all are enabled. In this fork the available components are `health` (the `/status` endpoint), `prometheus` (`/metrics`), `pprof` (`/debug/pprof/*`) and `cors`.
 - `dht_crawler.scaling_factor` (default: `10`): There are various rate and concurrency limits associated with the DHT crawler. This parameter is a rough proxy for resource usage of the crawler; concurrency and buffer size of the various pipeline channels are multiplied by this value. Diminishing returns may result from exceeding the default value of 10. Since the software has not been tested on a wide variety of hardware and network conditions your mileage may vary here...
 
-To see a full list of available configuration options using the CLI, run:
-
-```sh
-bitmagnet config show
-```
+The complete list of options lives in the Go source under `internal/config`; this fork has no CLI, so options are read from `config.yml` and environment variables at startup.
 
 {% include callout_cli.md %}
 
@@ -66,7 +62,7 @@ To configure these same values with environment variables, upper-case the path a
 LOG_JSON=true \
 TMDB_API_KEY=my-api-key \
 HTTP_SERVER_CORS_ALLOWED_ORIGINS=https://example1.com,https://example2.com \
-  bitmagnet config show
+  ./dhtcrawler
 ```
 
 ## Configuration precedence
@@ -76,20 +72,20 @@ In order of precedence, configuration values will be read from:
 - Environment variables
 - The comma-separated list of config file paths specified in the `EXTRA_CONFIG_FILES` environment variable
 - `config.yml` in the current working directory
-- `config.yml` in the [XDG-compliant](https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html) config location for the current user (for example on MacOS this is `~/Library/Application Support/bitmagnet/config.yml`)
+- `config.yml` in the [XDG-compliant](https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html) config location for the current user (for example on MacOS this is `~/Library/Application Support/dhtcrawler/config.yml`)
 - Default values
 
 {: .warning }
-Environment variables can be used to configure simple scalar types (strings, numbers, booleans) and slice types (arrays). For more complex configuration types such as maps you'll have to use YAML configuration. **bitmagnet** will exit with an error if it's unable to parse a provided configuration value.
+Environment variables can be used to configure simple scalar types (strings, numbers, booleans) and slice types (arrays). For more complex configuration types such as maps you'll have to use YAML configuration. **DHTCrawler** will exit with an error if it's unable to parse a provided configuration value.
 
 ## VPN configuration
 
-It's recommended that you run **bitmagnet** behind a VPN. If you're using Docker then [gluetun](https://github.com/qdm12/gluetun-wiki) is a good solution for this, although the networking settings can be tricky. The [example docker-compose file](https://github.com/0xHO/dhtcrawler/blob/main/docker-compose.yml) demonstrates this.
+It's recommended that you run **DHTCrawler** behind a VPN. If you're using Docker then [gluetun](https://github.com/qdm12/gluetun-wiki) is a good solution for this, although the networking settings can be tricky. The [example docker-compose file](https://github.com/0xHO/dhtcrawler/blob/main/docker-compose.yml) demonstrates this.
 
 ## Obtaining a TMDB API Key
 
 {: .highlight }
-**bitmagnet** uses [the TMDB API](https://developer.themoviedb.org/docs) to fetch metadata for movies and TV shows. By default you'll be sharing an API key with other users. If you're using this app and its content classifier heavily then you'll need to get a personal TMDB API key. Until you do this you'll see a warning message in the logs on startup, and you'll be limited to 1 TMDB API request per second. This is just about enough for running the DHT crawler, but if you're importing and classifying a lot of content this will be a major bottleneck. If many people are using this app with the default API key then that could add up to many requests per second, so please get your own API key if you are using this app more than casually!
+**DHTCrawler** uses [the TMDB API](https://developer.themoviedb.org/docs) to fetch metadata for movies and TV shows. By default you'll be sharing an API key with other users. If you're using this app and its content classifier heavily then you'll need to get a personal TMDB API key. Until you do this you'll see a warning message in the logs on startup, and you'll be limited to 1 TMDB API request per second. This is just about enough for running the DHT crawler, but if you're importing and classifying a lot of content this will be a major bottleneck. If many people are using this app with the default API key then that could add up to many requests per second, so please get your own API key if you are using this app more than casually!
 
 Obtaining an API key is free and relatively easy, but you'll have to register for a TMDB account, provide them with some personal information such as contact details, a website URL (such as your GitHub account or social media profile) and a short description of your use case (**tip:** this app provides _"A content classifier that identifies movies and TV shows based on filenames"_). Once you've filled in the request form, approval should be instant.
 

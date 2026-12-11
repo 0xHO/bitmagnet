@@ -1,6 +1,6 @@
 ---
 title: Text Search
-description: Using bitmagnet's text search
+description: Using DHTCrawler's text search
 parent: Guides
 layout: default
 nav_order: 2
@@ -50,14 +50,14 @@ The search query parser is forgiving: any string is valid text search input, and
 
 ## How search is implemented
 
-**bitmagnet** stores its search index in MySQL, using InnoDB FULLTEXT indexes.
+**DHTCrawler** stores its search index in MySQL, using InnoDB FULLTEXT indexes.
 
 - The searchable text of each record is written to a `tsv` column, which is indexed by a FULLTEXT index (e.g. `content_tsv_idx` on the `content` table).
 - Search queries are translated to MySQL boolean-mode full-text queries, using `MATCH (tsv) AGAINST (? IN BOOLEAN MODE)`. Boolean mode supports the `+` (required), `-` (excluded) and `*` (prefix wildcard) operators, plus the natural-language operators `AND`, `OR` and `NEAR` that are available in non-boolean mode.
-- Search terms are normalised by **bitmagnet**'s own tokenizer before being passed to MySQL, so that punctuation is treated as whitespace and text is normalised to ASCII (see [Normalisation](#normalisation) above).
+- Search terms are normalised by **DHTCrawler**'s own tokenizer before being passed to MySQL, so that punctuation is treated as whitespace and text is normalised to ASCII (see [Normalisation](#normalisation) above).
 
 {: .note }
-MySQL's default full-text tokenizer settings are not suitable for **bitmagnet**. The database server must therefore be started with:
+MySQL's default full-text tokenizer settings are not suitable for **DHTCrawler**. The database server must therefore be started with:
 
 - `innodb_ft_min_token_size=1` - MySQL's default is `3`, which means single-character tokens (important for CJK text) would never be indexed.
 - `innodb_ft_enable_stopword=0` - MySQL's default is `1`, which excludes a built-in list of English stopwords such as "the" and "in" from the index, making them unsearchable.
@@ -71,4 +71,4 @@ innodb_ft_enable_stopword=0
 ```
 
 {: .warning }
-Changing these options requires the FULLTEXT indexes to be rebuilt in order to take effect on existing data. If you change them after **bitmagnet** has already indexed content, you should drop and recreate the FULLTEXT indexes (or re-index the affected content).
+Changing these options requires the FULLTEXT indexes to be rebuilt in order to take effect on existing data. If you change them after **DHTCrawler** has already indexed content, you should drop and recreate the FULLTEXT indexes (or re-index the affected content).
