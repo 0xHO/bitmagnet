@@ -9,7 +9,7 @@ nav_order: 1
 
 ## Does **DHTCrawler** download or distribute any illegal or copyright-infringing content?
 
-No. **DHTCrawler** does not download, store or distribute any content _at all_. It only downloads **metadata about** content. It may download **metadata about** illegal or copyright infringing content, and users should therefore exercise discretion in any magnet links they add to their BitTorrent client. **DHTCrawler** attempts to detect and filter harmful content such as <abbr title="Child Sexual Abuse Material">CSAM</abbr> to avoid users having such undesirable metadata in their index.
+No. **DHTCrawler** does not download, store or distribute any content _at all_. It only downloads **metadata about** content. It may download **metadata about** illegal or copyright infringing content, and users should therefore exercise discretion in any magnet links they add to their BitTorrent client. This fork contains no content classifier, so no metadata is filtered out automatically; if that matters to you, treat the index accordingly.
 
 ## Should I use a VPN with **DHTCrawler**?
 
@@ -17,7 +17,7 @@ It is recommended to use a VPN: **DHTCrawler** may download **metadata about** i
 
 ## Is **DHTCrawler** intended to be used as a public service?
 
-No, it was designed to be self-hosted. It exposes only read-only endpoints, and no security or scalability review has taken place, so it's not advised. An API is exposed, that could in theory be used to build a public service, but it's not going to be the focus of this project to support that use case.
+No, it was designed to be self-hosted. It exposes only read-only operational endpoints (`/status`, `/metrics`, `/debug/pprof`), and no security or scalability review has taken place, so it's not advised. This fork exposes no content query API, so there is nothing here intended to back a public service.
 
 ## What are the system requirements for **DHTCrawler**?
 
@@ -25,7 +25,7 @@ As a rough guide, you should allow around 300MB RAM for DHTCrawler, and at least
 
 ## I've started **DHTCrawler** for the first time and am not seeing torrents right away, is something wrong?
 
-If everything is working, **DHTCrawler** should begin showing torrents in the web UI within a maximum of 10 minutes (which is its cache TTL). The refresh button at the top of the torrent listing is a cache buster - use it to see new torrent content in real time. Bear in mind that when a torrent is inserted into the database, a background queue job must run before it will become available in the UI. If you're importing thousands or millions of torrents, it might therefore take a while for everything to show. Check the next question if you're still not seeing torrents.
+If everything is working, **DHTCrawler** will begin persisting torrents to the MySQL database within minutes of startup. There is no web UI in this fork, so check the crawler directly: `curl localhost:3333/status` returns `200` while the crawler is healthy and `503` otherwise, the container logs show crawl activity, and the metrics endpoint at `/metrics` exposes the `dhtcrawler_dht_crawler_persisted_total` counter. Check the next question if you're still not seeing torrents.
 
 ## **DHTCrawler** isn't finding any new torrents, what's wrong?
 
@@ -39,17 +39,13 @@ If everything is working, **DHTCrawler** should begin showing torrents in the we
 
 **DHTCrawler** reports health on the `/status` endpoint: it returns `200` while all workers are running and healthy, and `503` otherwise. Check it with `curl localhost:3333/status`.
 
-The most common issues are networking, firewall or a VPN misconfigurations preventing **DHTCrawler** from connecting to the DHT. Additionally, the TMDB API is blocked in certain countries; if you are in an affected country you may need to either disable the TMDB integration with the `tmdb.enabled` configuration key, or use a VPN. Configuring a personal TMDB API key (or disabling TMDB) will make TMDB lookups run a **lot** faster.
+The most common issues are networking, firewall or a VPN misconfigurations preventing **DHTCrawler** from connecting to the DHT.
 
-The dashboard can be used to monitor queue throughput. On the queues dashboard, the following would indicate a problem:
+The container logs and the metrics endpoint are the tools for diagnosing a stalled crawl. The following would indicate a problem:
 
-- A high number of pending jobs, and the number of processed jobs not increasing over time
-- A high number of failed jobs
-- No new jobs being created over time
-
-## Why doesn't **DHTCrawler** show me exactly how many torrents it has indexed?
-
-Torrents are indexed to a MySQL database, and MySQL is notoriously slow in counting large numbers of rows. To provide acceptable performance, **DHTCrawler** uses a strategy it calls a "budgeted count". This takes advantage of the fact that the MySQL optimizer can provide an estimated count, along with the total cost of executing the count query. If the cost exceeds the budget, we return the estimate, and the UI will show an estimate symbol `~`. If the cost is within budget, we return the exact count. For large result sets, you will probably always be seeing an estimate.
+- `dhtcrawler_dht_crawler_persisted_total` not increasing over time
+- Repeated errors in the container logs while connecting to DHT peers
+- `/status` returning `503` instead of `200`
 
 ## At what rate will **DHTCrawler** crawl torrents from the DHT?
 
@@ -70,10 +66,6 @@ The short answer is you can't. The only way to know for sure is to add an info h
 ## Can I ask **DHTCrawler**'s DHT crawler to crawl specific hashes?
 
 No. The DHT crawler works by sampling random info hashes from the network, and was not designed to locate specific hashes - it only crawls what it finds by chance. This fork has no import endpoint: only what the crawler finds by chance is indexed.
-
-## How can I make **DHTCrawler** automatically delete torrents I'm not interested in?
-
-A better question would be: why bother? Disk space is inexpensive in the quantities required by **DHTCrawler**, and searching is easier than deleting. Nevertheless this is one of the most commonly asked questions, and it is possible to do this by [customizing the classifier](/guides/classifier.html). Please consider the wastage of resources and load on the network created by deleting what you've crawled. Also remember that the classifier isn't perfect: for example, enabling deletion of XXX content will also delete anything that has been mis-identified as XXX by the classifier, preventing you from finding it in future - for example because it contains a rude word. If you are deleting a large proportion of what you're crawling, you are almost certainly deleting over-zealously and you should consider just using one of the many indexer sites instead.
 
 ## Can I run multiple **DHTCrawler** instances pointing to the same database?
 

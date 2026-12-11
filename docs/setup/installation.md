@@ -10,10 +10,10 @@ nav_order: 1
 
 ## Docker
 
-The quickest way to get up-and-running with **DHTCrawler** is with [Docker Compose](https://docs.docker.com/compose/). The following `docker-compose.yml` is a minimal example. For a more full-featured example including VPN routing and observability services see the [docker compose configuration in the GitHub repository](https://github.com/0xHO/dhtcrawler/blob/main/docker-compose.yml).
+The quickest way to get up-and-running with **DHTCrawler** is with [Docker Compose](https://docs.docker.com/compose/). The following `docker-compose.yml` is a minimal example. For a more full-featured example including VPN routing and observability services see the [docker compose configuration in the GitHub repository](https://github.com/0xHO/dht-crawler/blob/main/docker-compose.yml).
 
 ```yml
-# Crawler-only deployment: DHT crawler + local queue workers + MySQL.
+# Crawler-only deployment: DHT crawler + HTTP server + MySQL.
 # Build locally: docker compose build && docker compose up -d
 
 services:
@@ -105,10 +105,5 @@ To upgrade your installation you can run:
 docker compose down dht-crawler
 docker pull ghcr.io/0xHO/dht-crawler:latest
 docker compose up -d dht-crawler
-sh
 ```
 
-Alternatively, specify individual workers to start:
-
-```sh
-```

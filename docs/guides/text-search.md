@@ -62,7 +62,7 @@ MySQL's default full-text tokenizer settings are not suitable for **DHTCrawler**
 - `innodb_ft_min_token_size=1` - MySQL's default is `3`, which means single-character tokens (important for CJK text) would never be indexed.
 - `innodb_ft_enable_stopword=0` - MySQL's default is `1`, which excludes a built-in list of English stopwords such as "the" and "in" from the index, making them unsearchable.
 
-The [docker-compose example]({% link setup/installation.md %}#docker) includes these options in the `command` section of the `mysql` service. If you run your own MySQL server you'll need to set them there too, for example in `/etc/mysql/conf.d/bitmagnet.cnf`:
+The [docker-compose example]({% link setup/installation.md %}#docker) includes these options in the `command` section of the `mysql` service. If you run your own MySQL server you'll need to set them there too, for example in `/etc/mysql/conf.d/dhtcrawler.cnf`:
 
 ```ini
 [mysqld]

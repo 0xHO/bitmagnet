@@ -13,11 +13,11 @@ redirect_from:
 # The Tech Stack
 
 {: .highlight }
-Are you an experienced developer with knowledge of GoLang, MySQL, TypeScript/Angular and/or BitTorrent protocols? I'm currently a lone developer with a full time job and many other commitments, and have been working on this in spare moments for the past few months. This project is too big for one person! If you're interested in contributing please [review the open issues](https://github.com/0xHO/dhtcrawler/issues) and feel free to open a PR!
+Are you an experienced developer with knowledge of GoLang, MySQL and/or BitTorrent protocols? This project is maintained as a focused fork of the upstream BitTorrent indexer, trimmed down to the crawler. If you're interested in contributing please [review the open issues](https://github.com/0xHO/dht-crawler/issues) and feel free to open a PR!
 
 ## MySQL
 
-MySQL is the primary data store, and powers the search engine and message queue. These make use of several MySQL-specific features, such as InnoDB full-text indexes and boolean-mode `MATCH`/`AGAINST` queries; as such, supporting other storage engines is likely to be complicated and is not a priority at the moment.
+MySQL 8 is the primary data store, and powers the crawler storage and the InnoDB full-text search index. These make use of several MySQL-specific features, such as InnoDB full-text indexes and boolean-mode `MATCH`/`AGAINST` queries; as such, supporting other storage engines is likely to be complicated and is not a priority at the moment.
 
 ## GoLang Backend
 
@@ -28,13 +28,7 @@ Some key libraries used include:
 - [gin](https://gin-gonic.com/) for the HTTP server
 - [goose](https://pressly.github.io/goose/) for database migrations
 - [gorm](https://gorm.io/) for database access
-- [rex](https://github.com/hedhyw/rex) a regular expression library that makes some of the monstrous classification regexes more manageable
-- [urfave/cli](https://cli.urfave.org/) for the command line interface
 - [zap](https://github.com/uber-go/zap) for logging
-
-## TypeScript/Angular Web UI
-
-Using [Angular Material components](https://material.angular.io/). The web UI is embedded in the GoLang binary and served by the Gin web framework, and hence the build artifacts are committed into the repository.
 
 ## Nix dev shell
 

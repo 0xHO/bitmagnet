@@ -1,6 +1,6 @@
 title: DHTCrawler
-tagline: "Self-hosted BitTorrent indexer, DHT crawler, content classifier and torrent search engine"
-description: "A self-hosted BitTorrent indexer, DHT crawler, content classifier and torrent search engine with web UI, GraphQL API and Servarr stack integration."
+tagline: "Self-hosted BitTorrent DHT crawler with MySQL storage"
+description: "A self-hosted BitTorrent DHT crawler with a local HTTP API and MySQL 8 storage."
 baseurl: "/dht-crawler/"
 url: "https://0xHO.github.io"
 markdown: kramdown
