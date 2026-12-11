@@ -1,2 +1,22 @@
-data
-webui/node_modules
+# Build-context hygiene (clean-dir law §10.4): caches, logs, generated sites
+# and scratch dirs never reach the image context.
+# .git is deliberately NOT listed: Dockerfile reads `git describe --tags`
+# for the version stamp, so excluding it would report version "unknown".
+data/
+tmp/
+logs/
+dist/
+bin/
+docs/
+_site/
+docs/_site/
+.gocache/
+.gopath/
+.glcache/
+.gomodcache/
+.npm-cache/
+node_modules/
+.vscode/
+.idea/
+.env
+*.log
