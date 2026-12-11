@@ -14,8 +14,8 @@ import (
 
 	"github.com/anacrolix/torrent/bencode"
 	"github.com/anacrolix/torrent/peer_protocol"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo"
+	"github.com/0xHO/dhtcrawler/internal/protocol"
+	"github.com/0xHO/dhtcrawler/internal/protocol/metainfo"
 )
 
 type Requester interface {

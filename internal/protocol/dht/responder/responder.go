@@ -6,9 +6,9 @@ import (
 	"encoding/hex"
 	"net/netip"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
+	"github.com/0xHO/dhtcrawler/internal/protocol"
+	"github.com/0xHO/dhtcrawler/internal/protocol/dht"
+	"github.com/0xHO/dhtcrawler/internal/protocol/dht/ktable"
 )
 
 type Responder interface {

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable"
+	"github.com/0xHO/dhtcrawler/internal/protocol"
+	"github.com/0xHO/dhtcrawler/internal/protocol/dht/ktable"
 )
 
 func (c *crawler) runPing(ctx context.Context) {

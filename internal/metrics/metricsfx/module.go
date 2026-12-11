@@ -1,8 +1,8 @@
 package metricsfx
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/metrics/queuemetrics"
-	"github.com/bitmagnet-io/bitmagnet/internal/metrics/torrentmetrics"
+	"github.com/0xHO/dhtcrawler/internal/metrics/queuemetrics"
+	"github.com/0xHO/dhtcrawler/internal/metrics/torrentmetrics"
 	"go.uber.org/fx"
 )
 

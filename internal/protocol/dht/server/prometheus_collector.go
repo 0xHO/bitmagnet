@@ -5,7 +5,7 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
+	"github.com/0xHO/dhtcrawler/internal/protocol/dht"
 	"github.com/prometheus/client_golang/prometheus"
 )
 

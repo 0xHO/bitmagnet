@@ -1,7 +1,7 @@
 package blockingfx
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/blocking"
+	"github.com/0xHO/dhtcrawler/internal/blocking"
 	"go.uber.org/fx"
 )
 

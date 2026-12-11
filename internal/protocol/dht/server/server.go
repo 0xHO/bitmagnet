@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/anacrolix/torrent/bencode"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/responder"
+	"github.com/0xHO/dhtcrawler/internal/protocol/dht"
+	"github.com/0xHO/dhtcrawler/internal/protocol/dht/responder"
 	"go.uber.org/zap"
 )
 

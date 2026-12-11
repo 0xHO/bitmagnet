@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/config"
-	"github.com/bitmagnet-io/bitmagnet/internal/config/configresolver"
+	"github.com/0xHO/dhtcrawler/internal/config"
+	"github.com/0xHO/dhtcrawler/internal/config/configresolver"
 	"github.com/go-playground/validator/v10"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/fx"

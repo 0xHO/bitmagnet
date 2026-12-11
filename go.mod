@@ -1,4 +1,4 @@
-module github.com/bitmagnet-io/bitmagnet
+module github.com/0xHO/dhtcrawler
 
 go 1.23.6
 

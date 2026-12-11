@@ -6,8 +6,8 @@ import (
 	"net/netip"
 	"sync"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo/metainforequester"
+	"github.com/0xHO/dhtcrawler/internal/protocol"
+	"github.com/0xHO/dhtcrawler/internal/protocol/metainfo/metainforequester"
 )
 
 func (c *crawler) runRequestMetaInfo(ctx context.Context) {

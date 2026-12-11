@@ -1,9 +1,9 @@
 package metainfofx
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/config/configfx"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo/banning"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo/metainforequester"
+	"github.com/0xHO/dhtcrawler/internal/config/configfx"
+	"github.com/0xHO/dhtcrawler/internal/protocol/metainfo/banning"
+	"github.com/0xHO/dhtcrawler/internal/protocol/metainfo/metainforequester"
 	"go.uber.org/fx"
 )
 

@@ -3,9 +3,9 @@ package dhtcrawlerhealthcheck
 import (
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/concurrency"
-	"github.com/bitmagnet-io/bitmagnet/internal/health"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/server"
+	"github.com/0xHO/dhtcrawler/internal/concurrency"
+	"github.com/0xHO/dhtcrawler/internal/health"
+	"github.com/0xHO/dhtcrawler/internal/protocol/dht/server"
 	"go.uber.org/fx"
 )
 

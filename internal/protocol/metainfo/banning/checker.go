@@ -3,8 +3,8 @@ package banning
 import (
 	"errors"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/metainfo"
-	"github.com/bitmagnet-io/bitmagnet/internal/slice"
+	"github.com/0xHO/dhtcrawler/internal/protocol/metainfo"
+	"github.com/0xHO/dhtcrawler/internal/slice"
 	"go.uber.org/fx"
 )
 

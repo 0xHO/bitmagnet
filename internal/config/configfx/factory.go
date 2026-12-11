@@ -3,7 +3,7 @@ package configfx
 import (
 	"errors"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/config"
+	"github.com/0xHO/dhtcrawler/internal/config"
 	"go.uber.org/fx"
 )
 

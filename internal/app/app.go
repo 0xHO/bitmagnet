@@ -3,9 +3,9 @@ package app
 import (
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/app/appfx"
-	"github.com/bitmagnet-io/bitmagnet/internal/logging/loggingfx"
-	"github.com/bitmagnet-io/bitmagnet/internal/worker"
+	"github.com/0xHO/dhtcrawler/internal/app/appfx"
+	"github.com/0xHO/dhtcrawler/internal/logging/loggingfx"
+	"github.com/0xHO/dhtcrawler/internal/worker"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 )

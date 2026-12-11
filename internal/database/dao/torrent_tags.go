@@ -4,8 +4,8 @@ import (
 	"context"
 	"database/sql/driver"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
+	"github.com/0xHO/dhtcrawler/internal/model"
+	"github.com/0xHO/dhtcrawler/internal/protocol"
 	"gorm.io/gorm/clause"
 )
 

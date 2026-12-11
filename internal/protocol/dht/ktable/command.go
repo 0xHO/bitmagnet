@@ -3,7 +3,7 @@ package ktable
 import (
 	"net/netip"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht/ktable/btree"
+	"github.com/0xHO/dhtcrawler/internal/protocol/dht/ktable/btree"
 )
 
 type Command interface {

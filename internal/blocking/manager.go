@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/bloom"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
+	"github.com/0xHO/dhtcrawler/internal/bloom"
+	"github.com/0xHO/dhtcrawler/internal/protocol"
 )
 
 type Manager interface {

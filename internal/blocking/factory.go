@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol"
+	"github.com/0xHO/dhtcrawler/internal/lazy"
+	"github.com/0xHO/dhtcrawler/internal/protocol"
 	"go.uber.org/fx"
 )
 

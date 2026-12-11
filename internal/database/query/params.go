@@ -1,7 +1,7 @@
 package query
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/0xHO/dhtcrawler/internal/model"
 )
 
 type SearchParams struct {

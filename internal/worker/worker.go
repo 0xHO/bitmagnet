@@ -9,7 +9,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/slice"
+	"github.com/0xHO/dhtcrawler/internal/slice"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 )

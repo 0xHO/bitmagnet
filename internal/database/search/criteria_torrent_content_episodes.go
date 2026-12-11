@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/query"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/0xHO/dhtcrawler/internal/database/query"
+	"github.com/0xHO/dhtcrawler/internal/model"
 )
 
 // seasonPath returns the MySQL JSON path pointing at the object of the given

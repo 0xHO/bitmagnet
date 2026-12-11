@@ -16,7 +16,7 @@ WORKDIR /build
 
 ENV GOPROXY=https://goproxy.cn,direct
 
-RUN go build -ldflags "-s -w -X github.com/bitmagnet-io/bitmagnet/internal/version.GitTag=$(git describe --tags --always --dirty)"
+RUN go build -ldflags "-s -w -X github.com/0xHO/dhtcrawler/internal/version.GitTag=$(git describe --tags --always --dirty)"
 
 FROM docker.1ms.run/library/alpine:3.20
 

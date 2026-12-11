@@ -4,7 +4,7 @@ import (
 	"net"
 	"testing"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
+	"github.com/0xHO/dhtcrawler/internal/protocol/dht"
 	"github.com/stretchr/testify/assert"
 )
 

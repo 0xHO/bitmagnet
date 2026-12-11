@@ -16,7 +16,7 @@ import (
 
 	"gorm.io/plugin/dbresolver"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/0xHO/dhtcrawler/internal/model"
 )
 
 func newMetadataSource(db *gorm.DB, opts ...gen.DOOption) metadataSource {

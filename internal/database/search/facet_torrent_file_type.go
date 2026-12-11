@@ -3,8 +3,8 @@ package search
 import (
 	"errors"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/query"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/0xHO/dhtcrawler/internal/database/query"
+	"github.com/0xHO/dhtcrawler/internal/model"
 )
 
 const TorrentFileTypeFacetKey = "file_type"

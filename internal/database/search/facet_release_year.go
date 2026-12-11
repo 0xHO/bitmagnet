@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/query"
-	"github.com/bitmagnet-io/bitmagnet/internal/maps"
-	"github.com/bitmagnet-io/bitmagnet/internal/model"
+	"github.com/0xHO/dhtcrawler/internal/database/query"
+	"github.com/0xHO/dhtcrawler/internal/maps"
+	"github.com/0xHO/dhtcrawler/internal/model"
 	"gorm.io/gen/field"
 )
 

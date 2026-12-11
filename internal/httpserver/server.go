@@ -9,8 +9,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/httpserver/ginzap"
-	"github.com/bitmagnet-io/bitmagnet/internal/worker"
+	"github.com/0xHO/dhtcrawler/internal/httpserver/ginzap"
+	"github.com/0xHO/dhtcrawler/internal/worker"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/fx"
 	"go.uber.org/zap"

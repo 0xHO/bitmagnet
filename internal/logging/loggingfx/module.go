@@ -1,8 +1,8 @@
 package loggingfx
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/config/configfx"
-	"github.com/bitmagnet-io/bitmagnet/internal/logging"
+	"github.com/0xHO/dhtcrawler/internal/config/configfx"
+	"github.com/0xHO/dhtcrawler/internal/logging"
 	"go.uber.org/fx"
 	"go.uber.org/fx/fxevent"
 	"go.uber.org/zap"

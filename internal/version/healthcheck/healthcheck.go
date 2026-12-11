@@ -1,8 +1,8 @@
 package healthcheck
 
 import (
-	"github.com/bitmagnet-io/bitmagnet/internal/health"
-	"github.com/bitmagnet-io/bitmagnet/internal/version"
+	"github.com/0xHO/dhtcrawler/internal/health"
+	"github.com/0xHO/dhtcrawler/internal/version"
 	"go.uber.org/fx"
 )
 

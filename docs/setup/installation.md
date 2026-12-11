@@ -10,7 +10,7 @@ nav_order: 1
 
 ## Docker
 
-The quickest way to get up-and-running with **bitmagnet** is with [Docker Compose](https://docs.docker.com/compose/). The following `docker-compose.yml` is a minimal example. For a more full-featured example including VPN routing and observability services see the [docker compose configuration in the GitHub repository](https://github.com/bitmagnet-io/bitmagnet/blob/main/docker-compose.yml).
+The quickest way to get up-and-running with **bitmagnet** is with [Docker Compose](https://docs.docker.com/compose/). The following `docker-compose.yml` is a minimal example. For a more full-featured example including VPN routing and observability services see the [docker compose configuration in the GitHub repository](https://github.com/0xHO/dhtcrawler/blob/main/docker-compose.yml).
 
 ```yml
 services:
@@ -90,7 +90,7 @@ docker compose up -d bitmagnet
 
 ## go install
 
-You can also install **bitmagnet** natively with `go install github.com/bitmagnet-io/bitmagnet`. If you choose this method you will need to [configure]({% link setup/configuration.md %}) (at a minimum) a MySQL 8.0+ instance for bitmagnet to connect to.
+You can also install **bitmagnet** natively with `go install github.com/0xHO/dhtcrawler`. If you choose this method you will need to [configure]({% link setup/configuration.md %}) (at a minimum) a MySQL 8.0+ instance for bitmagnet to connect to.
 
 {: .note }
 **bitmagnet** requires **MySQL 8.0 or newer**. The database server must be started with `innodb_ft_min_token_size=1` and `innodb_ft_enable_stopword=0` for [text search]({% link guides/text-search.md %}) to work correctly; see [the text search guide]({% link guides/text-search.md %}) for details.

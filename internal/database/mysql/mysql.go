@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/lazy"
+	"github.com/0xHO/dhtcrawler/internal/lazy"
 	// register the MySQL driver with database/sql
 	_ "github.com/go-sql-driver/mysql"
 	"go.uber.org/fx"

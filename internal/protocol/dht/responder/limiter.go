@@ -5,8 +5,8 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/concurrency"
-	"github.com/bitmagnet-io/bitmagnet/internal/protocol/dht"
+	"github.com/0xHO/dhtcrawler/internal/concurrency"
+	"github.com/0xHO/dhtcrawler/internal/protocol/dht"
 	"golang.org/x/time/rate"
 )
 

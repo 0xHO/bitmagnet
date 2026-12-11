@@ -3,9 +3,9 @@ package query
 import (
 	"context"
 
-	"github.com/bitmagnet-io/bitmagnet/internal/database/cache"
-	"github.com/bitmagnet-io/bitmagnet/internal/database/dao"
-	"github.com/bitmagnet-io/bitmagnet/internal/maps"
+	"github.com/0xHO/dhtcrawler/internal/database/cache"
+	"github.com/0xHO/dhtcrawler/internal/database/dao"
+	"github.com/0xHO/dhtcrawler/internal/maps"
 	"gorm.io/gen/field"
 	"gorm.io/gorm/clause"
 	"gorm.io/gorm/schema"
