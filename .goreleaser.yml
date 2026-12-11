@@ -3,7 +3,7 @@ before:
     - go mod tidy
 
 builds:
-  - id: bitmagnet
+  - id: dht-crawler
     env:
       - CGO_ENABLED=0
     goos:
@@ -29,14 +29,14 @@ builds:
       - goos: freebsd
         goarch: arm64
     main: ./main.go
-    binary: bitmagnet
+    binary: dhtcrawler
     ldflags:
       - "-s -w -X github.com/0xHO/dhtcrawler/internal/version.GitTag={{.Version}}"
 
 archives:
-  - id: bitmagnet
+  - id: dht-crawler
     builds:
-      - bitmagnet
+      - dht-crawler
     format_overrides:
       - goos: windows
         format: zip
@@ -50,16 +50,16 @@ archives:
 release:
   prerelease: auto
   footer: |
-    **Full Changelog**: https://github.com/0xHO/dhtcrawler/compare/{{ .PreviousTag }}...{{ .Tag }}
+    **Full Changelog**: https://github.com/0xHO/dht-crawler/compare/{{ .PreviousTag }}...{{ .Tag }}
 
     ## Docker images
 
-    - `docker pull ghcr.io/bitmagnet-io/bitmagnet:{{ .Tag }}`
+    - `docker pull ghcr.io/0xHO/dht-crawler:{{ .Tag }}`
 
     ## What to do next?
 
-    - Read the [documentation](https://bitmagnet.io)
-    - Join our [Discord server](https://discord.gg/6mFNszX8qM)
+    - Read the [documentation](https://0xHO.github.io/dht-crawler/)
+    - Upstream community: [bitmagnet Discord](https://discord.gg/6mFNszX8qM)
 
 checksum:
   name_template: "{{ .ProjectName }}_{{ .Version }}_checksums.txt"
@@ -83,11 +83,13 @@ changelog:
       order: 999
 
 nfpms:
-  - package_name: bitmagnet
-    homepage: https://bitmagnet.io
-    maintainer: bitmagnet <packages@bitmagnet.io>
+  - package_name: dht-crawler
+    homepage: https://0xHO.github.io/dht-crawler/
+    maintainer: 0xHO <0xHO@users.noreply.github.com>
     description: |-
-      bitmagnet is a self-hosted BitTorrent indexer.
+      DHTCrawler is a self-hosted BitTorrent DHT crawler with a local
+      HTTP API, backed by MySQL 8. It is the crawler-only fork of
+      bitmagnet.
     formats:
       - apk
       - deb

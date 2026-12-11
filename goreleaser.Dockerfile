@@ -1,7 +1,7 @@
 FROM alpine:latest
 
-LABEL org.opencontainers.image.source = "https://github.com/0xHO/dhtcrawler"
+LABEL org.opencontainers.image.source = "https://github.com/0xHO/dht-crawler"
 RUN ["apk", "--no-cache", "add", "ca-certificates","curl","iproute2-ss"]
 
-COPY bitmagnet /usr/local/bin/bitmagnet
-ENTRYPOINT ["/usr/local/bin/bitmagnet"]
+COPY dhtcrawler /usr/local/bin/dhtcrawler
+ENTRYPOINT ["/usr/local/bin/dhtcrawler"]

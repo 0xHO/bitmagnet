@@ -3,7 +3,7 @@
 .direnv
 .idea
 /data
-/bitmagnet
+/dhtcrawler
 /docs/_site
 /export.sql
 dump.rdb
