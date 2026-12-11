@@ -2,22 +2,22 @@
 # Build locally: docker compose build && docker compose up -d
 
 services:
-  bitmagnet:
+  dht-crawler:
     build:
       context: .
       dockerfile: Dockerfile
-    image: bitmagnet-crawler:latest
-    container_name: bitmagnet
+    image: dht-crawler:latest
+    container_name: dht-crawler
     restart: unless-stopped
     volumes:
-      - ./config:/root/.config/bitmagnet
-      - ./data/bitmagnet:/root/.local/share/bitmagnet
+      - ./config:/root/.config/dhtcrawler
+      - ./data/dhtcrawler:/root/.local/share/dhtcrawler
     environment:
       - MYSQL_HOST=mysql
       - MYSQL_PORT=3306
-      - MYSQL_USER=bitmagnet
-      - MYSQL_PASSWORD=bitmagnet
-      - MYSQL_NAME=bitmagnet
+      - MYSQL_USER=dhtcrawler
+      - MYSQL_PASSWORD=dhtcrawler
+      - MYSQL_NAME=dhtcrawler
     ports:
       # After the crawler-only trim there is a single HTTP server on :3333.
       # It serves /status (health checks), /metrics (Prometheus) and
@@ -35,21 +35,21 @@ services:
       start_period: 20s
       retries: 3
     networks:
-      bitmagnet:
+      dht-crawler:
         ipv4_address: 192.168.55.10
 
   mysql:
     image: docker.1ms.run/library/mysql:8.0
-    container_name: bitmagnet-mysql
+    container_name: dht-crawler-mysql
     restart: unless-stopped
     volumes:
       - mysql-data:/var/lib/mysql
     environment:
       - MYSQL_ROOT_PASSWORD=root
-      - MYSQL_DATABASE=bitmagnet
-      - MYSQL_USER=bitmagnet
-      - MYSQL_PASSWORD=bitmagnet
-    # Server options required by bitmagnet's full-text search layer:
+      - MYSQL_DATABASE=dhtcrawler
+      - MYSQL_USER=dhtcrawler
+      - MYSQL_PASSWORD=dhtcrawler
+    # Server options required by DHTCrawler's InnoDB FULLTEXT layer:
     # - innodb_ft_min_token_size=1 so that single-character CJK tokens are indexed
     # - innodb_ft_enable_stopword=0 so that words like "the"/"in" remain searchable
     command:
@@ -68,14 +68,14 @@ services:
       start_period: 20s
       retries: 10
     networks:
-      bitmagnet:
+      dht-crawler:
         ipv4_address: 192.168.55.11
 
 volumes:
   mysql-data:
 
 networks:
-  bitmagnet:
+  dht-crawler:
     driver: bridge
     ipam:
       config:
