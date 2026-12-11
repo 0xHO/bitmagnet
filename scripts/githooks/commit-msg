@@ -1,0 +1,73 @@
+#!/bin/sh
+# Commit-message gate for the local git-workflow spec (v6 §5):
+#   - types: feat fix refactor perf test docs style build ci chore revert
+#   - subject <=50 chars, no trailing period, "!" before ":" marks a breaking change
+#   - body lines <=72 chars, URLs exempt
+# Modes: git commit-msg hook:  commit-msg <MSG_FILE>
+#        CI range check:       commit-msg --range <rev-range>
+set -u
+
+TYPES='feat|fix|refactor|perf|test|docs|style|build|ci|chore|revert'
+bad=0
+
+check_one() {
+    label=$1
+    subject=$2
+    body=$3
+
+    case $subject in
+        'Merge '*|'Revert '*|'fixup! '*|'squash! '*|'wip: '*) return 0 ;;
+    esac
+
+    if ! printf '%s' "$subject" | grep -Eq "^(${TYPES})(\([^()]*\))?!?: .+$"; then
+        printf '%s: subject must be: type(scope)!: imperative summary\n' "$label"
+        printf '       allowed types: %s\n' "$TYPES"
+        bad=$((bad + 1))
+    fi
+
+    case $subject in
+        .*) ;;
+        *) ;;
+    esac
+    case $subject in
+        *.)
+            printf '%s: subject must not end with a period\n' "$label"
+            bad=$((bad + 1))
+            ;;
+    esac
+
+    # byte length == char count for the English subjects the spec requires
+    len=$(printf '%s' "$subject" | awk '{ printf "%d", length($0); exit }')
+    if [ "$len" -gt 50 ]; then
+        printf '%s: subject is %s chars (max 50): %s\n' "$label" "$len" "$subject"
+        bad=$((bad + 1))
+    fi
+
+    long=$(printf '%s\n' "$body" | awk 'length > 72 && $0 !~ /:\/\// { print; exit }')
+    if [ -n "$long" ]; then
+        printf '%s: body line exceeds 72 chars: %s\n' "$label" "$long"
+        bad=$((bad + 1))
+    fi
+}
+
+if [ "${1:-}" = "--range" ]; then
+    range=${2:?usage: commit-msg --range <rev-range>}
+    for sha in $(git rev-list --no-merges "$range"); do
+        check_one "$(git rev-parse --short "$sha")" \
+            "$(git show -s --format=%s "$sha")" \
+            "$(git show -s --format=%b "$sha")"
+    done
+    if [ "$bad" -gt 0 ]; then
+        printf 'commit-message gate: %s commit(s) rejected\n' "$bad"
+        exit 1
+    fi
+    exit 0
+fi
+
+msgfile=${1:?usage: commit-msg <MSG_FILE> or --range <rev-range>}
+clean=$(sed -e '/^#/d' "$msgfile")
+subject=$(printf '%s\n' "$clean" | sed -n '1p')
+body=$(printf '%s\n' "$clean" | tail -n +2)
+check_one HEAD "$subject" "$body"
+[ "$bad" -gt 0 ] && exit 1
+exit 0
